@@ -22,6 +22,13 @@ public class Config {
     public static boolean UNSAFE = false;  // flip check and flip action in two separate locks
     public static int RACE_WINDOW_MS = 0;  // extra delay between them in UNSAFE mode
     public static boolean DIRECT_WRITE = false; // write to sockets while holding the room lock
+    public static int SOCKET_SEND_BUFFER = 0;    // > 0: small TCP send buffer (experiment E5)
+    public static boolean QUIET = false;         // no log lines (experiments with many bots)
+
+    public static void log(String line) {
+        if (!QUIET)
+            System.out.println(line);
+    }
 
     // Reads options like: --port 5050 --match-seconds 60 --unsafe
     public static void parse(String[] args) {

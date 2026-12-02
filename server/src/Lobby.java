@@ -22,7 +22,7 @@ public class Lobby {
         room.join(creator); // Lobby -> Room: allowed order
         rooms.put(code, room);
         new RoomTicker(room).start();
-        System.out.println("room " + code + " created by " + creator.name);
+        Config.log("room " + code + " created by " + creator.name);
         return room;
     }
 
@@ -34,7 +34,7 @@ public class Lobby {
     public synchronized void removeIfEmpty(Room room) {
         if (room.closeIfEmpty()) { // Lobby -> Room: allowed order
             rooms.remove(room.code);
-            System.out.println("room " + room.code + " closed");
+            Config.log("room " + room.code + " closed");
         }
     }
 }

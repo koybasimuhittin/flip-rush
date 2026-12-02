@@ -95,7 +95,7 @@ public class Room {
         phase = PLAYING;
         broadcast("STARTED " + Config.ROWS + " " + Config.COLS + " " + Config.MATCH_SECONDS);
         broadcastScore();
-        System.out.println("room " + code + " match started with " + players.size() + " players");
+        Config.log("room " + code + " match started with " + players.size() + " players");
         return null;
     }
 
@@ -304,7 +304,8 @@ public class Room {
         for (Player p : players)
             scoreSum += p.score;
         boolean ok = doubleCollected == 0 && scoreSum * 2 == collectedCards;
-        System.out.println("MATCH_END room=" + code + " players=" + players.size()
+        Stats.matchEnded(collectedCards / 2, scoreSum, doubleCollected);
+        Config.log("MATCH_END room=" + code + " players=" + players.size()
                 + " pairs=" + collectedCards / 2 + " scoreSum=" + scoreSum
                 + " doubleCollected=" + doubleCollected + " ok=" + ok);
     }

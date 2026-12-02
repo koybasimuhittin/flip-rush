@@ -48,3 +48,25 @@ FLIP 7
 ```
 
 Full list of messages: PLAN.md, section 5.
+
+## Experiments
+
+Bots (`bots/src`) are fake phones that speak the same protocol. `Experiments.java`
+runs the server and the bots in one program on a free port, so it does not disturb a
+running game server.
+
+```bash
+./experiments/run_all.sh
+```
+
+Takes about 30 minutes and writes `experiments/*.csv` and `experiments/*.png`:
+
+| File | Experiment |
+| --- | --- |
+| `e1_correctness.csv`, `e1_double_collected.png` | E1 + E3: full matches with 1/10/50 rooms; cards collected twice, phones that disagree |
+| `e2_contention.csv`, `e2_contention.png` | E2 + E3: 4 bots tap the same card at once, 10 × 1000 rounds |
+| `e4_latency.csv`, `e4_latency.png`, `e4_throughput.png` | E4: response time with 4 … 400 bots |
+| `e5_slow_client.csv`, `e5_slow_client.png` | E5: one slow phone, Outbox design vs writing inside the room lock |
+
+"unsafe" rows run the server with `--unsafe`: the "is the card free?" check and
+"take the card" are in two separate synchronized blocks (like HW1-B Bug3).

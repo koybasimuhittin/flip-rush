@@ -28,9 +28,17 @@ public class GameServer {
         if (Config.DIRECT_WRITE)
             System.out.println("  WARNING: --direct-write experiment mode");
 
+        serve(lobby, server);
+    }
+
+    // The accept loop. Also used by the experiments, which run the server
+    // inside the same program as the bots.
+    public static void serve(Lobby lobby, ServerSocket server) throws IOException {
         while (true) {
             Socket socket = server.accept();
             socket.setTcpNoDelay(true); // send small messages right away
+            if (Config.SOCKET_SEND_BUFFER > 0)
+                socket.setSendBufferSize(Config.SOCKET_SEND_BUFFER);
             new ClientHandler(socket, lobby).start();
         }
     }

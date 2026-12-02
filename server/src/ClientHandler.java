@@ -28,7 +28,7 @@ public class ClientHandler extends Thread {
 
     public void run() {
         String who = socket.getInetAddress().getHostAddress();
-        System.out.println("connected " + who);
+        Config.log("connected " + who);
         try {
             BufferedReader in = new BufferedReader(
                     new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
@@ -54,7 +54,7 @@ public class ClientHandler extends Thread {
                 socket.close();
             } catch (IOException e) {
             }
-            System.out.println("disconnected " + who);
+            Config.log("disconnected " + who);
         }
     }
 
