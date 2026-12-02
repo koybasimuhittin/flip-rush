@@ -348,7 +348,7 @@ def sfx_rival_match():
 
 
 def sfx_stolen():
-    """A pair was stolen from us: the coin sound going down."""
+    """A pair was stolen from the player: the coin sound going down."""
     out = np.zeros(int(0.6 * RATE))
     for i, n in enumerate(["E6", "B5", "G5"]):
         place(out, env(soft_square(note(n), 0.16, 4), 0.002, 0.05, decay=10), i * 0.09, 0.5 - 0.1 * i)

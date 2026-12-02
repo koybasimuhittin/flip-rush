@@ -155,7 +155,7 @@ def e5():
     by = defaultdict(list)
     for r in rows:
         by[r["mode"]].append(r)
-    names = {"outbox": "Outbox + writer thread\n(our design)", "direct": "Write inside the room lock"}
+    names = {"outbox": "Outbox + writer thread\n(used in Flip Rush)", "direct": "Write inside the room lock"}
     modes = [m for m in ("outbox", "direct") if m in by]
     stall = [sum(int(r["longest_stall_ms"]) for r in by[m]) / len(by[m]) for m in modes]
     seconds = int(by[modes[0]][0]["seconds"])

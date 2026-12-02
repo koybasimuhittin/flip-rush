@@ -151,7 +151,7 @@ class Game(private val prefs: SharedPreferences, val sounds: Sounds) {
             "REVEAL" -> {
                 val i = w[2].toInt()
                 cards[i] = cards[i].copy(symbol = w[3], holder = w[4].toInt())
-                // Our own actions sound loud and clear; rival flips are silent.
+                // Own actions sound loud and clear; rival flips are silent.
                 if (w[4].toInt() == myId) sounds.play(Sfx.FLIP)
             }
             "HIDE" -> for (k in 2 until w.size) {

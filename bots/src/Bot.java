@@ -151,7 +151,7 @@ public class Bot {
         latenciesNs.add(System.nanoTime() - sentAt);
     }
 
-    // Sends FLIP and waits for our REVEAL or a REJECT (records the latency).
+    // Sends FLIP and waits for this bot's REVEAL or a REJECT (records the latency).
     public synchronized String flipAndWait(int card, long timeoutMs) {
         waitingCard = card;
         outcome = null;

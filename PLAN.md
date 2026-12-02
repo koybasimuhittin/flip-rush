@@ -1,227 +1,225 @@
-# Proje Planı: Flip Rush (çok oyunculu, sırasız hafıza oyunu)
+# Project Plan: Flip Rush (multiplayer memory game without turns)
 
-CMPE436 dönem projesi. Android istemci + çok thread'li Java sunucu.
-Amaç: basit kalmak, her parçayı derste gördüğümüz bir kavrama bağlamak, sunumda savunabilmek.
+CMPE436 term project: an Android client and a multithreaded Java server.
+Goal: stay simple, tie every part to a concept from the lectures, and be easy to defend in the presentation.
 
 ---
 
-## 1. Verilen kararlar
+## 1. Decisions
 
-| Konu | Karar |
+| Topic | Decision |
 | --- | --- |
-| Sunucu nerede | Laptop. Telefonlar laptopla aynı ağda (hotspot). App'te sunucu IP alanı var. |
-| Sunucu eşzamanlılığı | Sadece ders araçları: `Thread`, `synchronized`, `wait/notify(All)`, `Util.mySleep/myWait`. `java.util.concurrent`, `volatile`, atomics yok. |
-| Android dili | Kotlin |
-| Oda boyutu | 2–4 oyuncu, 4x6 grid = 24 kart = 12 çift (3 tanesi power-up çifti) |
-| AI log | Yok |
-
-Benim seçtiğim varsayılanlar (istersen değiştiririz):
-
-- Sunucu–istemci iletişimi **TCP soket + satır tabanlı metin protokolü** (Lecture 4-2'deki `ServerSocket` / `BufferedReader.readLine` örnekleri gibi). RMI yok: Android'de RMI desteklenmiyor.
-- Android arayüzü **Jetpack Compose** (Kotlin'de en az kodla grid çizmenin yolu). Tek Activity, 4 ekran.
-- İstemcide de düz thread'ler: bir okuyucu thread, bir gönderici thread. "Sadece ders araçları" kuralı sunucu için; istemcide gerekirse Kotlin'in basit kuyruğunu kullanırız.
-- Build: Gradle (Android), sunucu için düz `javac` + küçük bir `run.sh`.
-- Git: `project/` içinde repo, her adımda anlamlı commit.
+| Where the server runs | A laptop. Phones are on the same network (phone hotspot). The app has a field for the server IP. |
+| Server concurrency | Only tools from the lectures: `Thread`, `synchronized`, `wait/notify(All)`, `Util.mySleep/myWait`. No `java.util.concurrent`, no `volatile`, no atomics. |
+| Android language | Kotlin |
+| Room size | 2–4 players, 4x6 grid = 24 cards = 12 pairs (3 of them are power-up pairs) |
+| AI log | None |
+| Communication | TCP sockets with a line-based text protocol (like the `ServerSocket` / `BufferedReader.readLine` examples in Lecture 4-2). No RMI: Android does not support it. |
+| Android UI | Jetpack Compose, one Activity, 4 screens |
+| Client threads | Plain threads: one reader, one sender. The "lecture tools only" rule applies to the server; the client uses a simple Kotlin queue. |
+| Build | Gradle for Android, plain `javac` plus a small `run.sh` for the server |
+| Version control | Git repository in `project/`, one meaningful commit per step |
 
 ---
 
-## 2. Oyun kuralları (ilk sürüm)
+## 2. Game rules
 
-- Host oda kurar, 4 harfli **oda kodu** alır (ör. `KPZT`). Diğerleri kodla katılır. Host "Start" der.
-- Maç **90 saniye** sürer ya da tüm çiftler toplanınca biter.
-- **Sıra yok.** Herkes aynı grid'e aynı anda dokunur.
-- Bir oyuncu aynı anda en fazla **2 kart** açık tutabilir.
-- Açılan her kart **herkese** gösterilir (kim açtıysa onun rengiyle çerçeveli).
-- 2. kart:
-  - **Eşleşirse:** çift toplanır, oyuncuya +1 puan, kartlar griddan kalkar.
-  - **Eşleşmezse:** kartlar 1 sn herkese açık kalır, sonra kapanır. Oyuncu **1,5 sn kilitlenir** (dokunamaz).
-- Tek kart açıp beklersen 3 sn sonra kart kendiliğinden kapanır (kart rehin tutulamasın).
-- Başkasının açık tuttuğu ya da toplanmış bir karta dokunmak **reddedilir**.
-- **Aynı karta aynı anda iki kişi dokunursa sadece biri alır.** Diğeri "reddedildi" geri bildirimi görür.
-- **Power-up çiftleri** (3 tane, normal çift gibi eşleştirilir, +1 puan ve efekt verir):
-  - **PEEK:** 1,5 sn boyunca kapalı kartların hepsini sadece sen görürsün.
-  - **FREEZE:** Senden başka en yüksek puanlı oyuncu 3 sn donar.
-  - **STEAL:** Rakipler arasında en yüksek puanlı oyuncudan 1 puan alırsın (puanı 0 değilse).
-- Bitişte ortak skor tablosu gösterilir.
+- The host creates a room and gets a 4-letter **room code** (e.g. `KPZT`). Others join with the code. The host presses "Start".
+- A match lasts **90 seconds** or ends when all pairs are found.
+- **No turns.** Everyone taps the same grid at the same time.
+- A player can have at most **2 cards** face up.
+- Every opened card is shown to **everyone**, framed in the color of the player who opened it.
+- Second card:
+  - **Match:** the pair is collected, +1 point, the cards leave the grid.
+  - **No match:** the cards stay visible to everyone for 1 s, then flip back. The player is **locked for 1.5 s**.
+- A single open card flips back by itself after 3 s, so nobody can hold a card hostage.
+- Tapping a card held by someone else, or an already collected card, is **rejected**.
+- **If two players tap the same card at the same moment, only one gets it.** The other sees a "too late" message.
+- **Power-up pairs** (3 of them; matched like normal pairs, +1 point plus an effect):
+  - **PEEK:** for 1.5 s only this player sees all face-down cards.
+  - **FREEZE:** the rival with the highest score is frozen for 3 s.
+  - **STEAL:** the rival with the highest score loses 1 point to this player (if that rival has points).
+- At the end, a shared scoreboard is shown. Equal scores share a place.
+- Sounds: looping background music and effects, generated by `tools/make_sounds.py`. Own actions sound clear; rivals' events use other, quieter sounds; rival flips are silent. Music and effects have separate on/off switches.
 
-Kapsam dışı (ilk sürümde yok): hesap/giriş, kalıcı kayıt, kopan bağlantıya geri dönme, ses, animasyon cilası.
+Out of scope: accounts, saved data, reconnecting after a dropped connection, animations.
 
 ---
 
-## 3. Mimari
+## 3. Architecture
 
 ```
- Telefon (Kotlin)                          Laptop (Java sunucu)
- ┌──────────────────┐   TCP, metin satırları   ┌───────────────────────────────┐
- │ UI (Compose)     │  ───── FLIP 7 ─────────▶ │ ClientHandler thread (okur)   │
- │ Reader thread    │                          │        │ room.flip(p, 7)       │
- │ Sender thread    │  ◀── REVEAL 7 ... ────── │        ▼                       │
- └──────────────────┘                          │ Room (monitor, synchronized)  │
-                                               │        │ olay → her oyuncunun  │
-                                               │        ▼  Outbox'ına konur     │
-                                               │ ClientWriter thread (yazar)   │
-                                               │ RoomTicker thread (zamanlayıcı)│
-                                               └───────────────────────────────┘
+ Phone (Kotlin)                            Laptop (Java server)
+ ┌──────────────────┐   TCP, text lines    ┌────────────────────────────────┐
+ │ UI (Compose)     │  ──── FLIP 7 ──────▶ │ ClientHandler thread (reads)   │
+ │ Reader thread    │                      │        │ room.flip(p, 7)        │
+ │ Sender thread    │  ◀── REVEAL 7 ... ── │        ▼                        │
+ └──────────────────┘                      │ Room (monitor, synchronized)   │
+                                           │        │ event → every player's │
+                                           │        ▼  Outbox                │
+                                           │ ClientWriter thread (writes)   │
+                                           │ RoomTicker thread (timers)     │
+                                           └────────────────────────────────┘
 ```
 
-**Sunucu otoriterdir:** gerçek oyun durumu sadece sunucuda. Telefonlar sadece niyet gönderir (`FLIP 7`) ve sunucunun yayınladığı olayları uygular. Kapalı kartların sembolleri hiçbir telefona gönderilmez (PEEK hariç), yani hile yapılamaz.
+**The server is authoritative:** the real game state lives only on the server. Phones only send intentions (`FLIP 7`) and apply the events the server broadcasts. Symbols of face-down cards are never sent to a phone (except for PEEK), so cheating is not possible.
 
 ---
 
-## 4. Sunucu tasarımı
+## 4. Server design
 
-### Sınıflar
+### Classes
 
-| Sınıf | Görev |
+| Class | Job |
 | --- | --- |
-| `GameServer` | `main`: `ServerSocket.accept()` döngüsü. Her bağlantı için bir `ClientHandler` thread'i başlatır. |
-| `ClientHandler` | Bir oyuncunun soketinden satır okur, komutu çözer, `Lobby` / `Room` metodlarını çağırır. |
-| `Outbox` | Oyuncu başına giden mesaj kuyruğu. Lecture 3'teki **bounded buffer monitörü** (`synchronized` + `wait/notifyAll`). |
-| `ClientWriter` | Oyuncu başına bir thread. `Outbox`'tan alır, sokete yazar. |
-| `Lobby` | Oda kodu → `Room` eşlemesi. `synchronized` metodlar (oda kur, koda göre bul). |
-| `Room` | Oyunun kendisi. **Bütün oyun durumunu tutan tek monitör.** `join`, `start`, `flip`, `tick`, `leave` hepsi `synchronized`. |
-| `RoomTicker` | Oda başına bir thread. 100 ms'de bir `room.tick(now)` çağırır: yanlış çiftleri kapatır, kilit/dondurma sürelerini bitirir, süreyi yayınlar, maçı bitirir. |
-| `Card`, `Player` | Düz veri sınıfları (sadece `Room` kilidi altında değişir). |
+| `GameServer` | `ServerSocket.accept()` loop; starts a `ClientHandler` thread per connection. |
+| `ClientHandler` | Reads lines from one player's socket and calls `Lobby` / `Room`. |
+| `Outbox` | Per-player queue of outgoing messages. The **bounded buffer monitor** of Lecture 3 (`synchronized` + `wait/notifyAll`). |
+| `ClientWriter` | One thread per player: takes from the `Outbox` and writes to the socket. |
+| `Lobby` | Room code → `Room` map, `synchronized` methods. |
+| `Room` | The game itself. **One monitor holding all game state.** `join`, `start`, `flip`, `tick`, `leave` are all `synchronized`. |
+| `RoomTicker` | One thread per room. Calls `room.tick(now)` every 100 ms: flips wrong pairs back, ends lockouts and freezes, broadcasts the time, ends the match. |
+| `Card`, `Player` | Plain data, only changed while holding the `Room` lock. |
+| `Stats`, `Config` | Totals of the end-of-match checks (for the experiments) and settings. |
 
-### Eşzamanlılık kararları ve dersle bağlantıları
+### Concurrency decisions and their lecture links
 
-1. **Her oda tek bir monitör (Lecture 3).** Kart çevirme, eşleşme, puan, power-up hep `Room` kilidi altında. "İki kişi aynı karta dokundu" sorunu böylece çözülür: `flip` metodlarından biri önce kilidi alır, kartı `HELD` yapar. İkincisi kilidi aldığında kart artık `HIDDEN` değildir ve reddedilir. Bu bir **critical section** (Lecture 2) ve **atomik işlem** (Lecture 3 "Issue 2"): "kart kapalı mı?" kontrolü ile "kartı al" adımı aynı kilit altında.
-2. **Hiçbir pair iki kez toplanamaz.** Değişmez (invariant): bir kart `COLLECTED` olduktan sonra bir daha değişmez ve `toplam puan = toplanan çift sayısı` (STEAL toplamı değiştirmez, sadece taşır). Raporda Peterson ispatları gibi ispatlayacağız.
-3. **Yavaş telefon odayı kilitlemesin: Outbox + yazıcı thread (Lecture 3 producer/consumer).** `Room` kilidi altındayken sokete doğrudan yazmıyoruz. Olayı her oyuncunun `Outbox`'ına koyuyoruz (hızlı), yazmayı oyuncunun kendi `ClientWriter` thread'i yapıyor. Outbox dolarsa (oyuncu çok yavaş/kopmuş) o oyuncuyu düşürüyoruz, oda beklemez.
-4. **Deadlock yok: sabit kilit sırası (Lecture 4-1).** Kilitler hep aynı sırayla alınır: `Lobby` → `Room` → `Outbox`. Tersine hiçbir yerde alınmaz, dolayısıyla döngüsel bekleme (circular wait) oluşamaz. STEAL/FREEZE iki oyuncuyu etkilese de ikisi aynı `Room` kilidi altında, oyuncu başına ayrı kilit yok.
-5. **`while` ile bekleme (Lecture 3, Java-style monitor).** `Outbox.take()` `while (boş) wait()` kullanır. HW1-B'deki IF_INSTEAD_OF_WHILE hatasını yapmıyoruz.
-6. **Tek sıra (total order) (Lecture 10).** Oda her olaya artan bir sıra numarası (`seq`) verir. Olaylar oda kilidi altında üretildiği için sunucu **merkezi bir sequencer** gibi çalışır (Lecture 6'daki centralized algoritma / Lecture 10'daki centralized total ordering). TCP her bağlantıda FIFO sağladığı için (Lecture 4-2) her telefon olayları aynı sırayla görür, herkesin grid'i aynı duruma varır.
+1. **One monitor per room (Lecture 3).** Flips, matches, scores and power-ups all happen under the `Room` lock. This solves "two players tapped the same card": one `flip` gets the lock first and marks the card `HELD`; when the second gets the lock, the card is no longer `HIDDEN` and the tap is rejected. It is a **critical section** (Lecture 2) and an **atomic transaction** (Lecture 3, "Issue 2"): the check "is the card free?" and the action "take the card" are under the same lock.
+2. **No pair is ever collected twice.** Invariant: once a card is `COLLECTED` it never changes, and `sum of scores = collected pairs` (STEAL moves a point, it does not create one).
+3. **A slow phone must not block the room: Outbox + writer thread (Lecture 3 producer/consumer).** The room never writes to a socket while holding its lock. It puts the event into each player's `Outbox` (fast), and the player's own `ClientWriter` thread does the writing. If an outbox is full (the phone is too slow or gone), that player is dropped; the room does not wait.
+4. **No deadlock: fixed lock order (Lecture 4-1).** Locks are always taken in the same order: `Lobby` → `Room` → `Outbox`, never the other way round, so a circular wait cannot form. STEAL/FREEZE touch two players, but both are under the same `Room` lock; there is no per-player lock.
+5. **Waiting with `while` (Lecture 3, Java-style monitor).** `Outbox.take()` uses `while (empty) wait()`, avoiding the IF_INSTEAD_OF_WHILE bug of HW1-B.
+6. **One total order (Lecture 10).** The room gives every event an increasing number (`seq`). Since events are produced under the room lock, the server acts as a **central sequencer** (the centralized algorithm of Lecture 6 / centralized total ordering of Lecture 10). TCP keeps FIFO order on each connection (Lecture 4-2), so every phone sees the events in the same order and ends with the same grid.
 
-### Thread sayısı
+### Thread count
 
-Bağlantı başına 2 (okur + yazar), oda başına 1 (ticker), artı `main`. 4 kişilik 10 oda ≈ 91 thread. Bu ölçek için yeterli ve anlatması kolay.
+2 per connection (reader + writer), 1 per room (ticker), plus `main`. Ten rooms of four players ≈ 91 threads.
 
 ---
 
-## 5. Protokol (metin satırları)
+## 5. Protocol (text lines)
 
-İstemci → sunucu:
+Client → server:
 
 ```
-HELLO <isim>
+HELLO <name>
 CREATE
-JOIN <kod>
+JOIN <code>
 START
-FLIP <kartIndex>
+STOP                       (host only: ends the match early)
+FLIP <cardIndex>
 LEAVE
 ```
 
-Sunucu → istemci:
+Server → client:
 
 ```
-WELCOME <oyuncuId>
-ROOM <kod> <hostId>
-PLAYERS <id>:<isim>:<puan>,...
-STARTED <satır> <sütun> <saniye>
-REVEAL <seq> <kart> <sembol> <oyuncuId>
-HIDE <seq> <kart1> <kart2>
-MATCH <seq> <kart1> <kart2> <oyuncuId>
-REJECT <kart> <sebep>          (sadece isteyene)
-LOCK <seq> <oyuncuId> <ms>
-FREEZE <seq> <oyuncuId> <ms>
-STEAL <seq> <kimden> <kime>
-PEEK <kart>:<sembol>,...       (sadece PEEK kazanana)
-SCORE <seq> <id>:<puan>,...
-TIME <kalanSaniye>
-END <id>:<isim>:<puan>,...
-ERROR <mesaj>
+WELCOME <playerId>
+ROOM <code> <hostId>
+PLAYERS <id>:<name>:<score>,...
+STARTED <rows> <cols> <seconds>
+REVEAL <seq> <card> <symbol> <playerId>
+HIDE <seq> <card1> [<card2>]
+MATCH <seq> <card1> <card2> <playerId>
+REJECT <card> <reason>          (only to the player who asked)
+LOCK <seq> <playerId> <ms>
+FREEZE <seq> <playerId> <ms>
+STEAL <seq> <fromId> <toId>
+PEEK <ms> <card>:<symbol>,...   (only to the player who matched PEEK)
+SCORE <seq> <id>:<score>,...
+TIME <secondsLeft>
+END <id>:<name>:<score>,...
+ERROR <message>
 ```
 
-`nc <laptop-ip> 5050` ile elle test edilebilir. Hata ayıklamayı ve sunumda göstermeyi kolaylaştırır.
+The server can be played by hand with `nc <laptop-ip> 5050`, which helps debugging and the demo.
 
 ---
 
-## 6. Android istemci (Kotlin, Compose)
+## 6. Android client (Kotlin, Compose)
 
-Ekranlar:
+Screens:
 
-1. **Giriş:** isim, sunucu IP'si (son girilen hatırlanır), "Oda kur" / "Koda katıl".
-2. **Lobi:** oda kodu büyük harflerle, oyuncu listesi, host için "Başlat".
-3. **Oyun:** 4x6 kart grid'i, kalan süre, canlı skor tablosu, durum şeridi ("Kilitlisin 1.5 sn", "Dondun!", "PEEK").
-4. **Sonuç:** final skor tablosu, "Lobiye dön".
+1. **Home:** name, server IP (the last one is remembered), "Create a room" / "Join".
+2. **Lobby:** big room code, player list, "Start match" for the host.
+3. **Game:** 6 x 4 card grid, time left, live scoreboard, status line ("Locked 1.5 s", "Frozen", "Peek").
+4. **Result:** final ranking, "Back to lobby".
 
-İstemci içi:
+Inside the client:
 
-- `Connection`: soketi açar. **Reader thread** satırları okur, ana thread'e iletir. **Sender thread** gönderilecek komutları sırayla yazar (Android'de ağ işlemi ana thread'de yapılamaz).
-- `GameState`: sunucudan gelen olayları sırayla uygulayan basit durum nesnesi. Compose ekranı bunu çizer.
-- İstemci kendi başına karar vermez: kartı sadece `REVEAL` gelince açar.
+- `Connection`: opens the socket. A **reader thread** reads lines and passes them to the UI thread; a **sender thread** writes queued commands (Android forbids network calls on the UI thread).
+- `Game`: screen state; applies server events in order. The phone decides nothing by itself: a card opens only when `REVEAL` arrives.
+- `Sounds`: music and effects.
 
-APK: debug imzalı APK yeterli (sınıfa dağıtmak için). Gerekirse release imzalarız.
+APK: release build signed with the debug key, installable directly.
 
 ---
 
-## 7. Test ve deneyler (sunumdaki "Experimental results")
+## 7. Experiments ("Experimental results" in the presentation)
 
-Ödevlerdeki gibi: tekrarlı çalıştırma, CSV, ortalama ve yayılım. Hepsi Java bot istemcileriyle (telefona gerek yok).
+Like the homework: repeated runs, CSV files, averages. All with Java bot clients (no phones needed). The whole suite runs in about 5–10 minutes: `./experiments/run_all.sh`.
 
-| # | Deney | Ne gösterir |
+| # | Experiment | What it shows |
 | --- | --- | --- |
-| E1 | **Doğruluk, yük altında:** 4 botlu N oda (N = 1, 10, 50), botlar rastgele kartlara çok hızlı dokunur. Her maçtan sonra invariant kontrolü: çift kez toplanan kart yok, puan toplamı = toplanan çift, her botun son grid'i sunucuyla aynı. 30 tekrar → CSV. | Monitör tasarımı doğru. |
-| E2 | **Aynı anda aynı kart:** 4 bot aynı anda aynı karta dokunur, 1000 tur. Her turda tam 1 kazanan olmalı. | Çakışma çözümü. |
-| E3 | **Güvensiz sürüm karşılaştırması:** sunucuyu `--unsafe` bayrağıyla çalıştır (`flip` senkronize değil + kontrolle alma arasına küçük bir `mySleep`, HW1-A demosu gibi). Aynı E1/E2 testlerinde çift toplama ve çoklu kazanan sayısı. | Kilit olmazsa yarış gerçekten oluyor (HW1/HW2 tarzı kanıt). |
-| E4 | **Gecikme:** `FLIP` gönderilmesinden `REVEAL` gelmesine kadar süre, oda sayısına göre (1 / 10 / 50 / 100). Ortalama ve p95. | Ölçeklenme. |
-| E5 | **Yavaş istemci:** bir bot okumayı yavaşlatır. Outbox'lı sürümde diğerlerinin gecikmesi değişmez. Doğrudan yazan sürümde artar. | Outbox + yazıcı thread kararının gerekçesi. |
+| E1 | **Correctness under load:** N rooms of 4 bots (N = 1, 10, 50) play for 5 s, 5 runs each. After each match: no card collected twice, sum of scores = collected pairs, all 4 phones of a room end with the same grid. | The monitor design is correct. |
+| E2 | **Same card at the same time:** 4 bots tap the same card at once (a barrier releases them together), 5 × 1000 rounds. Every round must have exactly one winner. | Conflict resolution. |
+| E3 | **Unsafe version:** server with `--unsafe` (check and take in two separate `synchronized` blocks, like HW1-B Bug3), optionally with a small race window. Same E1/E2 runs; count double collections and multiple winners. | Without the single lock the race really happens. |
+| E4 | **Latency:** time from sending `FLIP` to the answer, with 1 / 10 / 50 / 100 rooms, 10 s each. Median, p95, flips per second. | Scaling. |
+| E5 | **Frozen phone:** one player never reads (its output is a full 1 KB pipe). With the Outbox the room keeps going and that phone is dropped; when writing inside the room lock, the whole room freezes. | Why the Outbox + writer thread design. |
 
-Sonuçlar `experiments/` altında CSV + basit grafik olarak durur, sunuma oradan girer.
+Results stay in `experiments/` as CSV files and charts.
 
 ---
 
-## 8. Klasör yapısı
+## 8. Folder layout
 
 ```
 project/
-  PLAN.md
-  README.md                 nasıl çalıştırılır
+  PLAN.md                   this plan
+  CODE_GUIDE.md             where to look in the code
+  README.md                 how to run
   server/
     src/                    GameServer, ClientHandler, Lobby, Room, Outbox, ...
-    run.sh                  derle + çalıştır
+    run.sh                  compile + run
   bots/
-    src/                    BotClient, StressTest, ContentionTest, LatencyTest
-  android/                  Gradle projesi (Kotlin, Compose)
-  experiments/              CSV'ler, grafikler, deney scriptleri
-  presentation/             slaytlar + demo senaryosu
+    src/                    Bot, Barrier, Experiments
+  android/                  Gradle project (Kotlin, Compose)
+  tools/make_sounds.py      generates music and sound effects
+  experiments/              run_all.sh, plots.py, CSV files, charts
+  presentation/             slides + demo script
 ```
 
 ---
 
-## 9. Yol haritası
+## 9. Roadmap
 
-Her adımın sonunda sana kısa bir özet ve "ne kontrol etmelisin" listesi vereceğim. Sen onaylamadan sonraki adıma geçmeyeceğim.
-
-| Adım | İş | Bitti sayılır, eğer |
-| --- | --- | --- |
-| M0 | Klasör yapısı, git, README | `run.sh` boş sunucuyu başlatıyor |
-| M1 | Sunucu çekirdeği: Lobby, Room, flip/match/lock, Outbox, Ticker | İki `nc` penceresiyle oda kurup oynanabiliyor |
-| M2 | Bot istemci + E1/E2 testleri | Testler geçiyor, invariant ihlali yok |
-| M3 | Android: giriş, lobi, oyun ekranı, bağlantı | Emülatör + telefon aynı odada oynuyor |
-| M4 | Power-up'lar, süre, skor tablosu, sonuç ekranı | Tüm kurallar çalışıyor |
-| M5 | APK, hotspot ile gerçek telefon testi | 2–4 telefonla sorunsuz maç |
-| M6 | Deneyler E1–E5, CSV + grafikler | Sonuçlar `experiments/` içinde |
-| M7 | Sunum (15–20 slayt) + demo senaryosu | Prova yapılmış |
+| Step | Work | Done when | Status |
+| --- | --- | --- | --- |
+| M0 | Folders, git, README | `run.sh` starts the server | done |
+| M1 | Server core: Lobby, Room, flip/match/lock, Outbox, Ticker | A room can be played with two `nc` windows | done |
+| M2 | Android: home, lobby, game, result, connection | Emulator and phone play in the same room | done |
+| M3 | Power-ups, timer, scoreboard, sounds | All rules work | done |
+| M4 | APK, test on real phones with a hotspot | Matches with real phones work | done |
+| M5 | Bots + experiments E1–E5, CSV + charts | Results in `experiments/` | done |
+| M6 | Presentation (15–20 slides) + demo script | Rehearsed | next |
 
 ---
 
-## 10. Sunum eşlemesi (25 dk, 15–20 slayt)
+## 10. Presentation outline (25 min, 15–20 slides)
 
-| Bölüm | Slayt | İçerik |
+| Part | Slides | Content |
 | --- | --- | --- |
-| Motivation | 2 | Sırasız oyunda gerçek bir yarış durumu var: "aynı karta aynı anda". |
-| Novel contribution | 2 | Klasik hafıza oyununu sırasız ve gerçek zamanlı yapmak. Eşzamanlılık çakışmasını oyun mekaniğine dönüştürmek. Doğruluğun ölçülmüş kanıtı. |
-| Project description | 3 | Kurallar, ekranlar, power-up'lar. |
-| Source code description | 4–5 | Mimari şema, thread modeli, Room monitörü, Outbox, kilit sırası, protokol, ders kavramı eşlemesi. |
-| Experimental results | 3–4 | E1–E5 tabloları/grafikleri, güvenli ve güvensiz karşılaştırması. |
-| Demo | 1 + canlı | Hotspot'ta 2–3 telefonla canlı maç, aynı karta aynı anda dokunma gösterisi. |
-| Conclusions | 1 | Neler öğrenildi, sınırlar, gelecek işler. |
+| Motivation | 2 | A game without turns has a real race condition: "same card, same moment". |
+| Novel contribution | 2 | The classic memory game made turnless and real-time; a concurrency conflict turned into a game mechanic; measured evidence of correctness. |
+| Project description | 3 | Rules, screens, power-ups. |
+| Source code description | 4–5 | Architecture, thread model, Room monitor, Outbox, lock order, protocol, lecture concepts. |
+| Experimental results | 3–4 | E1–E5 charts, safe vs unsafe. |
+| Demo | 1 + live | Live match with 2–3 phones on the hotspot, tapping the same card at once. |
+| Conclusions | 1 | Lessons learned, limits, future work. |
 
 ---
 
-## 11. Riskler
+## 11. Risks
 
-- **Hotspot / güvenlik duvarı:** macOS güvenlik duvarı Java'nın gelen bağlantılarını engelleyebilir. Ayrıca sınıf arkadaşları APK'yı ancak senin hotspot'una bağlıyken deneyebilir. Demo öncesi kontrol listesi hazırlayacağız.
-- **Gecikme adaleti:** "Aynı anda" dokunuşlarda kazananı ağ gecikmesi belirler, gerçek dokunma zamanı değil. Bunu sunumda açıkça söyleyeceğiz (dağıtık sistemde global saat yok, Lecture 5-2). Kazanan, sunucuya önce ulaşan.
-- **Zaman:** Teslim tarihine göre M6/M7'yi sıkıştırabiliriz. Teslim tarihini bilmem iyi olur.
+- **Hotspot / firewall:** the macOS firewall can block incoming connections to Java. Classmates can only try the APK while connected to the presenter's hotspot. A checklist before the demo is needed.
+- **Fairness of "at the same time":** the winner of a simultaneous tap is decided by network delay, not the real touch time: whichever request reaches the server first. There is no global clock in a distributed system (Lecture 5-2); this is stated openly in the presentation.

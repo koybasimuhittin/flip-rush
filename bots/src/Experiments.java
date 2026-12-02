@@ -306,7 +306,7 @@ public class Experiments {
     }
 
     // E5: one phone stops reading (its output is a 1 KB pipe nobody reads); 3 players flip for 5 s.
-    // Uses the real Room and Outbox classes directly; compares our Outbox design with writing inside the room lock.
+    // Uses the real Room and Outbox classes; Outbox design vs writing inside the room lock.
     static void e5(String mode) throws Exception {
         Config.DIRECT_WRITE = mode.equals("direct");
         Config.QUIET = true;
@@ -373,7 +373,7 @@ public class Experiments {
         synchronized (done) {
             flips = done[0];
         }
-        // with direct writes the frozen outbox's lock is held forever, so we must not touch it
+        // With direct writes the frozen outbox's lock is held forever: do not touch it.
         boolean dropped = !Config.DIRECT_WRITE && frozen.isClosed();
         PrintWriter w = csv("e5_slow_client.csv", "mode,seconds,flips,flips_per_sec,longest_stall_ms,frozen_phone_dropped");
         w.printf("%s,%d,%d,%.0f,%d,%b%n", mode, seconds, flips, flips / (double) seconds, longestStall, dropped);

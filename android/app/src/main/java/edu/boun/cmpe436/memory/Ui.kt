@@ -429,7 +429,7 @@ private fun AudioToggles(game: Game) {
 }
 
 @Composable
-// Round on/off switch with our own icons.
+// Round on/off switch.
 private fun RoundToggle(on: Boolean, onIcon: Int, offIcon: Int, label: String, onClick: () -> Unit) {
     Box(
         Modifier.size(38.dp)
