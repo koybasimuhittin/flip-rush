@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -40,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -75,39 +78,94 @@ fun App(game: Game) {
 @Composable
 private fun HomeScreen(game: Game) {
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(8.dp))
+        Logo()
         Text("Turnless Memory", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = Navy)
-        Text("The memory game where everyone flips at once.", color = Color.DarkGray)
-        Spacer(Modifier.height(12.dp))
+        Text("No turns. Everyone flips at once.", color = Color.DarkGray, textAlign = TextAlign.Center)
 
-        OutlinedTextField(
-            value = game.name, onValueChange = { game.name = it.take(12) },
-            label = { Text("Your name") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-        )
-        OutlinedTextField(
-            value = game.server, onValueChange = { game.server = it },
-            label = { Text("Server address (laptop IP)") }, singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Button(onClick = { game.createRoom() }, enabled = !game.busy, modifier = Modifier.fillMaxWidth()) {
-            Text("Create a room")
+        Section("YOU") {
+            OutlinedTextField(
+                value = game.name, onValueChange = { game.name = it.take(12) },
+                label = { Text("Your name") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = game.server, onValueChange = { game.server = it },
+                label = { Text("Server address (laptop IP)") }, singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
-        Text("or join a friend", color = Color.Gray, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+
+        Section("NEW GAME") {
+            Button(
+                onClick = { game.createRoom() }, enabled = !game.busy,
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+            ) { Text("Create a room", fontSize = 17.sp) }
+        }
+
+        Section("JOIN A FRIEND") {
             OutlinedTextField(
                 value = game.joinCode, onValueChange = { game.joinCode = it.uppercase().take(4) },
-                label = { Text("Room code") }, singleLine = true,
+                placeholder = {
+                    Text("CODE", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
+                        fontSize = 26.sp, letterSpacing = 8.sp, color = Color.LightGray)
+                },
+                singleLine = true,
+                textStyle = LocalTextStyle.current.copy(
+                    fontSize = 26.sp, letterSpacing = 8.sp, fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center, color = Navy,
+                ),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.width(220.dp),
             )
-            OutlinedButton(onClick = { game.joinRoom() }, enabled = !game.busy) { Text("Join") }
+            OutlinedButton(
+                onClick = { game.joinRoom() }, enabled = !game.busy,
+                modifier = Modifier.width(220.dp).height(52.dp),
+            ) { Text("Join", fontSize = 17.sp) }
         }
+
         if (game.busy) Text("Connecting…", color = Navy)
-        if (game.error.isNotEmpty()) Text(game.error, color = Danger)
+        if (game.error.isNotEmpty()) Text(game.error, color = Danger, textAlign = TextAlign.Center)
+    }
+}
+
+// Three small cards: face down, face up, face down.
+@Composable
+private fun Logo() {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        LogoCard("?", Navy, Gold, -8f)
+        LogoCard("⭐", Color.White, Navy, 0f)
+        LogoCard("?", Navy, Gold, 8f)
+    }
+}
+
+@Composable
+private fun LogoCard(text: String, bg: Color, fg: Color, angle: Float) {
+    Box(
+        Modifier.size(width = 46.dp, height = 60.dp).rotate(angle)
+            .background(bg, RoundedCornerShape(8.dp))
+            .border(2.dp, Navy, RoundedCornerShape(8.dp)),
+        contentAlignment = Alignment.Center,
+    ) { Text(text, fontSize = 24.sp, color = fg, fontWeight = FontWeight.Bold) }
+}
+
+// A white rounded box with a small title, used to group the home screen.
+@Composable
+private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(16.dp)).padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(
+            title, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.Gray,
+            letterSpacing = 1.5.sp, modifier = Modifier.fillMaxWidth(),
+        )
+        content()
     }
 }
 
