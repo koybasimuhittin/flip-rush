@@ -354,6 +354,22 @@ def sfx_steal():
     save("sfx_steal", lowpass(out, 0.2), 0.7)
 
 
+def sfx_rival_match():
+    """A rival found a pair: one low, short, muted bell. Clearly darker than
+    our own bright two-note match chime."""
+    t = t_axis(0.45)
+    dong = (np.sin(2 * np.pi * note("G4") * t) + 0.3 * np.sin(2 * np.pi * note("G4") * 2.4 * t) * np.exp(-t * 12)) * np.exp(-t * 7)
+    save("sfx_rival_match", lowpass(dong, 0.6), 0.55)
+
+
+def sfx_stolen():
+    """A pair was stolen from us: the coin sound going down."""
+    out = np.zeros(int(0.6 * RATE))
+    for i, n in enumerate(["E6", "B5", "G5"]):
+        place(out, env(soft_square(note(n), 0.16, 4), 0.002, 0.05, decay=10), i * 0.09, 0.5 - 0.1 * i)
+    save("sfx_stolen", lowpass(out, 0.3), 0.6)
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     previews = os.path.join(os.path.dirname(__file__), "music_previews")
@@ -373,3 +389,5 @@ if __name__ == "__main__":
     sfx_peek()
     sfx_freeze()
     sfx_steal()
+    sfx_rival_match()
+    sfx_stolen()

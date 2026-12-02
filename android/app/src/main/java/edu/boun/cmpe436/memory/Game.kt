@@ -156,7 +156,9 @@ class Game(private val prefs: SharedPreferences, val sounds: Sounds) {
             "REVEAL" -> {
                 val i = w[2].toInt()
                 cards[i] = cards[i].copy(symbol = w[3], holder = w[4].toInt())
-                sounds.play(Sfx.FLIP, if (w[4].toInt() == myId) 1f else 0.4f)
+                // Sound rule: our own actions and things done to us are loud and clear,
+                // rivals' events use other, quieter sounds. Rival flips make no sound.
+                if (w[4].toInt() == myId) sounds.play(Sfx.FLIP)
             }
             "HIDE" -> for (k in 2 until w.size) {
                 val i = w[k].toInt()
@@ -170,7 +172,7 @@ class Game(private val prefs: SharedPreferences, val sounds: Sounds) {
                 cards[b] = cards[b].copy(holder = 0, collectedBy = who)
                 val power = Symbols.powerName(cards[a].symbol)
                 status = if (power != null) "${nameOf(who)} used $power!" else "${nameOf(who)} found a pair"
-                sounds.play(Sfx.MATCH, if (who == myId) 1f else 0.5f)
+                if (who == myId) sounds.play(Sfx.MATCH) else sounds.play(Sfx.RIVAL_MATCH, 0.8f)
             }
             "LOCK" -> if (w[2].toInt() == myId) {
                 lockedUntil = SystemClock.uptimeMillis() + w[3].toLong()
@@ -181,11 +183,17 @@ class Game(private val prefs: SharedPreferences, val sounds: Sounds) {
                 val who = w[2].toInt()
                 if (who == myId) frozenUntil = SystemClock.uptimeMillis() + w[3].toLong()
                 status = if (who == myId) "You are frozen!" else "${nameOf(who)} is frozen"
-                sounds.play(Sfx.FREEZE)
+                sounds.play(Sfx.FREEZE, if (who == myId) 1f else 0.35f)
             }
             "STEAL" -> {
-                status = "${nameOf(w[3].toInt())} stole a pair from ${nameOf(w[2].toInt())}"
-                sounds.play(Sfx.STEAL)
+                val from = w[2].toInt()
+                val to = w[3].toInt()
+                status = "${nameOf(to)} stole a pair from ${nameOf(from)}"
+                when (myId) {
+                    to -> sounds.play(Sfx.STEAL)
+                    from -> sounds.play(Sfx.STOLEN)
+                    else -> sounds.play(Sfx.STEAL, 0.3f)
+                }
             }
             "PEEK" -> {
                 val map = HashMap<Int, String>()
