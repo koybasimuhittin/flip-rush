@@ -41,7 +41,7 @@ Benim seçtiğim varsayılanlar (istersen değiştiririz):
 - **Power-up çiftleri** (3 tane, normal çift gibi eşleştirilir, +1 puan ve efekt verir):
   - **PEEK:** 1,5 sn boyunca kapalı kartların hepsini sadece sen görürsün.
   - **FREEZE:** Senden başka en yüksek puanlı oyuncu 3 sn donar.
-  - **STEAL:** Lider sen değilsen liderden 1 puan alırsın.
+  - **STEAL:** Rakipler arasında en yüksek puanlı oyuncudan 1 puan alırsın (puanı 0 değilse).
 - Bitişte ortak skor tablosu gösterilir.
 
 Kapsam dışı (ilk sürümde yok): hesap/giriş, kalıcı kayıt, kopan bağlantıya geri dönme, ses, animasyon cilası.
