@@ -1,16 +1,12 @@
 import java.util.HashMap;
 import java.util.Random;
 
-// All open rooms, by room code. A monitor: every method is synchronized.
-//
-// Lock order rule (no circular wait, Lecture 4-1): Lobby -> Room -> Outbox.
-// Lobby methods may call Room methods, but Room never calls Lobby.
+// All rooms by code. Lock order is always Lobby -> Room, so no circular wait (Lecture 4).
 public class Lobby {
-    private static final String LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ"; // no I and O
+    private static final String LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
     private final HashMap<String, Room> rooms = new HashMap<>();
     private final Random random = new Random();
 
-    // Makes a new room with a fresh code and puts the creator in it.
     public synchronized Room createRoom(Player creator) {
         String code;
         do {
@@ -19,7 +15,7 @@ public class Lobby {
                 code += LETTERS.charAt(random.nextInt(LETTERS.length()));
         } while (rooms.containsKey(code));
         Room room = new Room(code);
-        room.join(creator); // Lobby -> Room: allowed order
+        room.join(creator);
         rooms.put(code, room);
         new RoomTicker(room).start();
         Config.log("room " + code + " created by " + creator.name);
@@ -30,9 +26,8 @@ public class Lobby {
         return rooms.get(code);
     }
 
-    // Called after a player left a room. Removes the room if nobody is left.
     public synchronized void removeIfEmpty(Room room) {
-        if (room.closeIfEmpty()) { // Lobby -> Room: allowed order
+        if (room.closeIfEmpty()) {
             rooms.remove(room.code);
             Config.log("room " + room.code + " closed");
         }

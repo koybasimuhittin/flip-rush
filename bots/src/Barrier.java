@@ -1,6 +1,4 @@
-// A reusable barrier written as a monitor: await() blocks until `parties`
-// threads have called it, then all of them continue together.
-// Used in E2 so that all bots tap the same card at (almost) the same moment.
+// Reusable barrier monitor: lets all bots tap at the same moment (E2).
 public class Barrier {
     private final int parties;
     private int waiting = 0;
@@ -13,13 +11,14 @@ public class Barrier {
     public synchronized void await() {
         int myGeneration = generation;
         waiting++;
-        if (waiting == parties) { // last one in: open the gate
+        if (waiting == parties) {
             waiting = 0;
             generation++;
             notifyAll();
             return;
         }
-        while (myGeneration == generation) // while, not if (Lecture 3)
+        // while, not if (Lecture 3).
+        while (myGeneration == generation)
             BotUtil.waitMs(this, 1000);
     }
 }

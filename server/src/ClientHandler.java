@@ -6,8 +6,7 @@ import java.io.PrintWriter;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 
-// One per phone: reads command lines from the socket and calls the Lobby and
-// the Room. Replies go through the player's Outbox, never directly to the socket.
+// One thread per phone: reads commands, calls Lobby/Room. Replies go through the Outbox.
 public class ClientHandler extends Thread {
     private static int nextId = 1;
 
@@ -45,7 +44,6 @@ public class ClientHandler extends Thread {
                     handle(line.split("\\s+"));
             }
         } catch (IOException e) {
-            // phone disconnected
         } finally {
             leaveRoom();
             if (outbox != null)
@@ -118,16 +116,16 @@ public class ClientHandler extends Thread {
         }
     }
 
+    // Leave the room first, then tell the Lobby: keeps the lock order Lobby -> Room.
     private void leaveRoom() {
         if (room == null)
             return;
         Room r = room;
         room = null;
-        r.leave(player);       // takes the Room lock, then releases it
-        lobby.removeIfEmpty(r); // then Lobby -> Room, never Room -> Lobby
+        r.leave(player);
+        lobby.removeIfEmpty(r);
     }
 
-    // Names go into messages separated by spaces, ':' and ',', so keep only safe characters.
     private static String cleanName(String[] w) {
         String name = "";
         for (int i = 1; i < w.length; i++)

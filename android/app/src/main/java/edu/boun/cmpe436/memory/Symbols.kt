@@ -2,7 +2,7 @@ package edu.boun.cmpe436.memory
 
 import androidx.compose.ui.graphics.Color
 
-// How server symbols are drawn. The server only knows names like "A" or "PEEK".
+// Server symbol -> emoji, and one color per player (in join order).
 object Symbols {
     private val emoji = mapOf(
         "A" to "🍎", "B" to "🐱", "C" to "🌙", "D" to "⭐", "E" to "🎈",
@@ -19,12 +19,11 @@ object Symbols {
         else -> null
     }
 
-    // One color per player, in the order they joined the room.
     val playerColors = listOf(
-        Color(0xFFE4572E), // red
-        Color(0xFF29A36A), // green
-        Color(0xFF3F7CEC), // blue
-        Color(0xFFB45FD6), // purple
+        Color(0xFFE4572E),
+        Color(0xFF29A36A),
+        Color(0xFF3F7CEC),
+        Color(0xFFB45FD6),
     )
 
     fun playerColor(index: Int) = if (index < 0) Color.Gray else playerColors[index % playerColors.size]

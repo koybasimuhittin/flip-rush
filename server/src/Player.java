@@ -1,17 +1,16 @@
-// One connected phone. The game fields are only changed while holding the
-// lock of the Room the player is in.
+// Game fields only changed while holding the Room lock.
 public class Player {
     final int id;
     final String name;
     final Outbox outbox;
 
     int score = 0;
-    int first = -1;       // first open card, -1 if none
-    int second = -1;      // second open card, -1 if none
-    long firstAt = 0;     // when the first card was opened
-    long hideAt = 0;      // > 0: a wrong pair flips back at this time
-    long lockedUntil = 0; // wrong guess lockout
-    long frozenUntil = 0; // FREEZE power-up
+    int first = -1;
+    int second = -1;
+    long firstAt = 0;
+    long hideAt = 0;
+    long lockedUntil = 0;
+    long frozenUntil = 0;
 
     Player(int id, String name, Outbox outbox) {
         this.id = id;

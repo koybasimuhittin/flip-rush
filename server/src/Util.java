@@ -1,6 +1,5 @@
-// Helper methods from the lecture code (Lecture 2-3).
+// Helpers from the lecture code.
 public class Util {
-    // Sleep for the given number of milliseconds; ignore interruptions.
     public static void mySleep(int ms) {
         try {
             Thread.sleep(ms);
@@ -8,7 +7,6 @@ public class Util {
         }
     }
 
-    // Wait on obj's monitor; the caller must hold obj's lock.
     public static void myWait(Object obj) {
         try {
             obj.wait();

@@ -1,0 +1,5 @@
+mode,flips,flips_per_sec,mean_ms,p95_ms,max_ms,timeouts,slow_client_dropped
+outbox,130,13.0,0.812,1.144,11.386,0,false
+direct,283,28.3,0.562,0.889,11.122,0,false
+outbox,294,29.4,0.631,0.850,11.616,0,false
+direct,73,7.3,1.073,3.197,11.289,0,false

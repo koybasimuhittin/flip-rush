@@ -59,14 +59,14 @@ running game server.
 ./experiments/run_all.sh
 ```
 
-Takes about 30 minutes and writes `experiments/*.csv` and `experiments/*.png`:
+Takes about 7 minutes and writes `experiments/*.csv` and `experiments/*.png`:
 
 | File | Experiment |
 | --- | --- |
-| `e1_correctness.csv`, `e1_double_collected.png` | E1 + E3: full matches with 1/10/50 rooms; cards collected twice, phones that disagree |
-| `e2_contention.csv`, `e2_contention.png` | E2 + E3: 4 bots tap the same card at once, 10 × 1000 rounds |
-| `e4_latency.csv`, `e4_latency.png`, `e4_throughput.png` | E4: response time with 4 … 400 bots |
-| `e5_slow_client.csv`, `e5_slow_client.png` | E5: one slow phone, Outbox design vs writing inside the room lock |
+| `e1_correctness.csv`, `e1_double_collected.png` | E1 + E3: 5 s of play with 1/10/50 rooms; cards collected twice, phones that disagree |
+| `e2_contention.csv`, `e2_contention.png` | E2 + E3: 4 bots tap the same card at once, 5 × 1000 rounds |
+| `e4_latency.csv`, `e4_latency.png`, `e4_throughput.png` | E4: response time with 4 … 400 bots (10 s each) |
+| `e5_slow_client.csv`, `e5_slow_client.png` | E5: one phone stops reading; Outbox design vs writing inside the room lock |
 
 "unsafe" rows run the server with `--unsafe`: the "is the card free?" check and
 "take the card" are in two separate synchronized blocks (like HW1-B Bug3).

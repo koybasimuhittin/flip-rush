@@ -1,12 +1,4 @@
-"""Generates Flip Rush's background music and sound effects from scratch.
-
-Everything is synthesized with plain math (sine / triangle / soft square waves,
-noise and envelopes), so the sounds are our own and need no license.
-
-    python3 tools/make_sounds.py
-
-Writes 16-bit mono WAV files to android/app/src/main/res/raw/.
-"""
+"""Generates Flip Rush's background music and sound effects from scratch."""
 import os
 import wave
 
@@ -103,9 +95,7 @@ def save(name, sig, peak=0.9, folder=None):
 
 
 # -------------------------------------------------------------------- music
-# Every track is a seamless loop: sound that rings past the end of the loop is
-# wrapped around to the start (loop_place), so there is no click at the seam.
-
+# Tracks are seamless loops: sound past the end wraps to the start.
 def loop_place(track, sig, at_sec, gain=1.0):
     start = int(at_sec * RATE) % len(track)
     first = min(len(sig), len(track) - start)
@@ -116,8 +106,7 @@ def loop_place(track, sig, at_sec, gain=1.0):
 
 
 def loop_lowpass(track, strength):
-    """Low-pass for a loop: the filter starts with the sound from the end of
-    the loop, so the start and the end still join without a jump."""
+    """Low-pass for a loop: warmed up with the loop's end so the seam has no jump."""
     warm = min(len(track), RATE)
     return lowpass(np.concatenate([track[-warm:], track]), strength)[warm:]
 
@@ -138,7 +127,7 @@ def hat(sec=0.05):
 
 
 def music_arcade():
-    """'Arcade': 120 BPM, C - Am - F - G. Bass, plucky arpeggio, bell melody."""
+    """'Arcade': 120 BPM, C - Am - F - G."""
     beat = 60 / 120
     track = np.zeros(int(32 * beat * RATE))
     chords = [["C3", "E4", "G4", "C5"], ["A2", "C4", "E4", "A4"],
@@ -180,8 +169,7 @@ def electric_piano(f, sec):
 
 
 def music_lofi():
-    """'Lo-fi': 84 BPM, Fmaj7 - Em7 - Dm7 - Cmaj7. Mellow piano chords,
-    round bass, soft drums and a little vinyl crackle. The calmest beat."""
+    """'Lo-fi': 84 BPM, Fmaj7 - Em7 - Dm7 - Cmaj7."""
     beat = 60 / 84
     track = np.zeros(int(32 * beat * RATE))
     chords = [["F2", "A3", "C4", "E4"], ["E2", "G3", "B3", "D4"],
@@ -216,8 +204,7 @@ def marimba(f, sec):
 
 
 def music_marimba():
-    """'Marimba': 100 BPM, C - G - Am - F. Wooden marimba patterns and a
-    light shaker. Playful like a puzzle game, without drums."""
+    """'Marimba': 100 BPM, C - G - Am - F."""
     beat = 60 / 100
     track = np.zeros(int(32 * beat * RATE))
     chords = [["C3", "C4", "E4", "G4"], ["G2", "B3", "D4", "G4"],
@@ -254,8 +241,7 @@ def pad(freqs, sec):
 
 
 def music_ambient():
-    """'Ambient': 70 BPM, Am - F - C - G, two bars each. Slow warm pads and a
-    few soft bells. No beat at all, the most relaxing one."""
+    """'Ambient': 70 BPM, Am - F - C - G, two bars each."""
     beat = 60 / 70
     track = np.zeros(int(32 * beat * RATE))
     chords = [["A2", "E3", "A3", "C4", "E4"], ["F2", "C3", "F3", "A3", "C4"],
@@ -355,8 +341,7 @@ def sfx_steal():
 
 
 def sfx_rival_match():
-    """A rival found a pair: one low, short, muted bell. Clearly darker than
-    our own bright two-note match chime."""
+    """A rival found a pair: one low, short, muted bell."""
     t = t_axis(0.45)
     dong = (np.sin(2 * np.pi * note("G4") * t) + 0.3 * np.sin(2 * np.pi * note("G4") * 2.4 * t) * np.exp(-t * 12)) * np.exp(-t * 7)
     save("sfx_rival_match", lowpass(dong, 0.6), 0.55)

@@ -1,5 +1,4 @@
-// One per room: drives the room's timers (wrong pairs flipping back,
-// lockouts, the match clock) by calling room.tick() every TICK_MS.
+// One thread per room: drives the room's timers.
 public class RoomTicker extends Thread {
     private final Room room;
 

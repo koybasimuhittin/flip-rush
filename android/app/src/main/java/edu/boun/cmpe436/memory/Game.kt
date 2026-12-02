@@ -15,16 +15,13 @@ enum class Screen { HOME, LOBBY, GAME, RESULT }
 
 data class PlayerInfo(val id: Int, val name: String, val score: Int)
 
-// What the phone knows about one card. symbol == null means face down.
 data class CardView(
     val symbol: String? = null,
-    val holder: Int = 0,       // player holding it face up, 0 = nobody
-    val collectedBy: Int = 0,  // player who found the pair, 0 = not found yet
+    val holder: Int = 0,
+    val collectedBy: Int = 0,
 )
 
-// All state shown on screen. The phone never decides anything itself: it
-// sends commands and applies the events the server sends back, in order.
-// Every change happens on the UI thread (server lines are posted to it).
+// All screen state. The phone decides nothing: it sends commands and applies server events in order.
 class Game(private val prefs: SharedPreferences, val sounds: Sounds) {
     private val ui = Handler(Looper.getMainLooper())
     private var conn: Connection? = null
@@ -44,14 +41,12 @@ class Game(private val prefs: SharedPreferences, val sounds: Sounds) {
     val cards = mutableStateListOf<CardView>()
     var timeLeft by mutableIntStateOf(0)
     var status by mutableStateOf("")
-    var lockedUntil by mutableLongStateOf(0L)  // SystemClock.uptimeMillis() based
+    var lockedUntil by mutableLongStateOf(0L)
     var frozenUntil by mutableLongStateOf(0L)
     var peekUntil by mutableLongStateOf(0L)
     var peek by mutableStateOf(mapOf<Int, String>())
 
     val isHost get() = myId != 0 && myId == hostId
-
-    // ------------------------------------------------------------ actions
 
     fun createRoom() = connectAnd("CREATE")
 
@@ -95,6 +90,7 @@ class Game(private val prefs: SharedPreferences, val sounds: Sounds) {
         lateinit var c: Connection
         c = Connection(
             host, port,
+            // Server lines arrive on the reader thread; move them to the UI thread.
             onLine = { line -> ui.post { if (conn === c) handle(line) } },
             onClosed = { reason -> ui.post { if (conn === c) lostConnection(reason) } },
         )
@@ -125,8 +121,7 @@ class Game(private val prefs: SharedPreferences, val sounds: Sounds) {
         return parts[0] to port
     }
 
-    // ----------------------------------------------------- server events
-
+    // Applies one server event (see the protocol in PLAN.md).
     private fun handle(line: String) {
         val w = line.split(" ")
         when (w[0]) {
@@ -156,8 +151,7 @@ class Game(private val prefs: SharedPreferences, val sounds: Sounds) {
             "REVEAL" -> {
                 val i = w[2].toInt()
                 cards[i] = cards[i].copy(symbol = w[3], holder = w[4].toInt())
-                // Sound rule: our own actions and things done to us are loud and clear,
-                // rivals' events use other, quieter sounds. Rival flips make no sound.
+                // Our own actions sound loud and clear; rival flips are silent.
                 if (w[4].toInt() == myId) sounds.play(Sfx.FLIP)
             }
             "HIDE" -> for (k in 2 until w.size) {

@@ -1,7 +1,4 @@
-"""Draws the experiment charts from the CSV files in this folder.
-
-    python3 experiments/plots.py
-"""
+"""Draws the experiment charts from the CSV files in this folder."""
 import csv
 import os
 from collections import defaultdict
@@ -160,18 +157,18 @@ def e5():
         by[r["mode"]].append(r)
     names = {"outbox": "Outbox + writer thread\n(our design)", "direct": "Write inside the room lock"}
     modes = [m for m in ("outbox", "direct") if m in by]
-    p95 = [sum(float(r["p95_ms"]) for r in by[m]) / len(by[m]) for m in modes]
-    timeouts = [sum(int(r["timeouts"]) for r in by[m]) / len(by[m]) for m in modes]
+    stall = [sum(int(r["longest_stall_ms"]) for r in by[m]) / len(by[m]) for m in modes]
+    seconds = int(by[modes[0]][0]["seconds"])
+    notes = {"outbox": "frozen phone dropped, room keeps going", "direct": "the whole room is stuck"}
 
-    fig, ax = plt.subplots(figsize=(9, 3.8))
-    colors = [BLUE, ORANGE]
-    ax.barh([names[m] for m in modes], p95, color=colors[: len(modes)], height=0.5)
-    for i, v in enumerate(p95):
-        ax.text(v, i, f"  {v:,.1f} ms  (timeouts: {timeouts[i]:.0f})", va="center", fontsize=12)
+    fig, ax = plt.subplots(figsize=(9, 3.6))
+    ax.barh([names[m] for m in modes], stall, color=[BLUE, ORANGE][: len(modes)], height=0.5)
+    for i, (m, v) in enumerate(zip(modes, stall)):
+        ax.text(v + seconds * 1000 * 0.02, i, f"{v / 1000:.1f} s  ({notes[m]})", va="center", fontsize=12)
     ax.invert_yaxis()
-    ax.set_xlim(0, max(p95) * 1.45 if p95 else 1)
-    ax.set_xlabel("p95 response time of the 3 normal players (ms)")
-    ax.set_title("E5: one slow phone in the room", loc="left")
+    ax.set_xlim(0, seconds * 1000 * 1.9)
+    ax.set_xlabel(f"longest time no player could flip a card (ms, out of a {seconds} s test)")
+    ax.set_title("E5: one phone stops reading", loc="left")
     ax.grid(axis="y", visible=False)
     save(fig, "e5_slow_client.png")
 

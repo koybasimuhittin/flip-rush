@@ -5,18 +5,12 @@ import java.net.Socket
 import java.util.concurrent.LinkedBlockingQueue
 import kotlin.concurrent.thread
 
-// TCP connection to the game server, one text line per message.
-//
-// Two threads, the same idea as the server:
-//   sender thread: connects, then writes queued commands one by one
-//   reader thread: reads server lines and hands them to onLine
-// Android does not allow network calls on the UI thread, so the UI only
-// calls send(), which just puts the line in a queue.
+// TCP link to the server: a sender thread writes queued commands, a reader thread passes server lines on.
 class Connection(
     private val host: String,
     private val port: Int,
-    private val onLine: (String) -> Unit,      // called on the reader thread
-    private val onClosed: (String) -> Unit,    // called once if the connection breaks
+    private val onLine: (String) -> Unit,
+    private val onClosed: (String) -> Unit,
 ) {
     private val queue = LinkedBlockingQueue<String>()
     private var socket: Socket? = null
@@ -26,11 +20,11 @@ class Connection(
         thread(name = "net-sender", isDaemon = true) { senderLoop() }
     }
 
+    // Called from the UI thread: only queues the line (no network on the UI thread).
     fun send(line: String) {
         queue.put(line)
     }
 
-    // Closed by the app on purpose: no onClosed callback.
     fun close() {
         markClosed()
         queue.put(STOP)
@@ -87,7 +81,6 @@ class Connection(
         }
     }
 
-    // Returns true only for the first caller.
     @Synchronized
     private fun markClosed(): Boolean {
         if (closed) return false

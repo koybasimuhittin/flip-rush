@@ -1,18 +1,7 @@
 import java.util.ArrayList;
 import java.util.Random;
 
-// One game room. A monitor (Lecture 3): all game state is changed only inside
-// synchronized methods, so at most one thread changes the room at a time.
-//
-// Threads that call into a room:
-//   - each player's ClientHandler (join, start, flip, leave)
-//   - the room's RoomTicker (tick)
-//
-// Key guarantee: when two players tap the same card at the same time, both
-// flip() calls run one after the other. The first one finds the card HIDDEN
-// and takes it, the second finds it HELD and is rejected. "Is the card free?"
-// and "take the card" happen under the same lock, so nothing can come between
-// them (Lecture 3, "Issue 2: atomic transactions").
+// One room = one monitor: all game state changes inside synchronized methods.
 public class Room {
     private static final int LOBBY = 0;
     private static final int PLAYING = 1;
@@ -30,16 +19,13 @@ public class Room {
     private int pairsLeft = 0;
     private long endAt = 0;
     private int lastTimeSent = -1;
-    private int seq = 0;          // order number of game events (Lecture 10, sequencer)
-    private int leaverScore = 0;  // points of players who left during the match
+    private int seq = 0;
+    private int leaverScore = 0;
 
     public Room(String code) {
         this.code = code;
     }
 
-    // ---------------------------------------------------------------- lobby
-
-    // Returns null on success, otherwise the reason it failed.
     public synchronized String join(Player p) {
         if (closed)
             return "ROOM_CLOSED";
@@ -55,7 +41,6 @@ public class Room {
         return null;
     }
 
-    // Returns true if the room is now empty.
     public synchronized boolean leave(Player p) {
         if (!players.remove(p))
             return players.isEmpty();
@@ -99,7 +84,6 @@ public class Room {
         return null;
     }
 
-    // Host can end the match early.
     public synchronized String stop(Player p) {
         if (p != host)
             return "NOT_HOST";
@@ -109,27 +93,24 @@ public class Room {
         return null;
     }
 
-    // ----------------------------------------------------------------- game
-
     public void flip(Player p, int idx) {
         if (Config.UNSAFE) {
             flipUnsafe(p, idx);
             return;
         }
+        // Check and take under ONE lock: two players can never both get the same card.
         synchronized (this) {
             long now = System.currentTimeMillis();
-            String why = checkFlip(p, idx, now); // check ...
+            String why = checkFlip(p, idx, now);
             if (why != null) {
                 p.outbox.put("REJECT " + idx + " " + why);
                 return;
             }
-            takeCard(p, idx, now);                // ... and act, under one lock
+            takeCard(p, idx, now);
         }
     }
 
-    // EXPERIMENT ONLY (--unsafe). The check and the action are in two separate
-    // synchronized blocks, like Bug3 (NON_ATOMIC_TRANSACTION) in homework 1-B.
-    // Two players can both see the card as free and both take it.
+    // Experiment only (--unsafe): check and take in two locks, like HW1-B Bug3.
     private void flipUnsafe(Player p, int idx) {
         String why;
         synchronized (this) {
@@ -146,7 +127,6 @@ public class Room {
         }
     }
 
-    // Returns null if p may open card idx now, otherwise the reason.
     private String checkFlip(Player p, int idx, long now) {
         if (phase != PLAYING)
             return "NOT_PLAYING";
@@ -159,7 +139,7 @@ public class Room {
         if (now < p.lockedUntil)
             return "LOCKED";
         if (p.second >= 0)
-            return "BUSY"; // already has two cards open
+            return "BUSY";
         if (cards[idx].state != Card.HIDDEN)
             return "TAKEN";
         return null;
@@ -173,12 +153,12 @@ public class Room {
         c.holder = p;
         broadcast("REVEAL " + nextSeq() + " " + idx + " " + c.symbol + " " + p.id);
 
-        if (p.first < 0) { // first card of a try
+        if (p.first < 0) {
             p.first = idx;
             p.firstAt = now;
             return;
         }
-        p.second = idx;     // second card: is it a pair?
+        p.second = idx;
         Card a = cards[p.first];
         if (a.symbol.equals(c.symbol)) {
             collect(p, a, c, now);
@@ -207,9 +187,9 @@ public class Room {
             endMatch();
     }
 
+    // Power-ups: PEEK (only p sees), FREEZE and STEAL hit the best rival.
     private void usePower(Player p, String symbol, long now) {
         if (symbol.equals("PEEK")) {
-            // Only p sees the hidden cards for a moment.
             String list = "";
             for (Card c : cards)
                 if (c.state == Card.HIDDEN)
@@ -231,7 +211,6 @@ public class Room {
         }
     }
 
-    // The rival with the highest score (lowest id on a tie), or null if alone.
     private Player bestRival(Player p) {
         Player best = null;
         for (Player q : players)
@@ -240,17 +219,17 @@ public class Room {
         return best;
     }
 
-    // Called by the RoomTicker thread every TICK_MS.
+    // Called by RoomTicker every TICK_MS: flips cards back, ends the match on time.
     public synchronized void tick(long now) {
         if (phase != PLAYING)
             return;
         for (Player p : players) {
             if (p.hideAt > 0 && now >= p.hideAt) {
-                String hidden = releaseCards(p); // wrong pair flips back
+                String hidden = releaseCards(p);
                 if (!hidden.isEmpty())
                     broadcast("HIDE " + nextSeq() + hidden);
             } else if (p.first >= 0 && p.second < 0 && now - p.firstAt >= Config.HOLD_MS) {
-                String hidden = releaseCards(p); // single card waited too long
+                String hidden = releaseCards(p);
                 if (!hidden.isEmpty())
                     broadcast("HIDE " + nextSeq() + hidden);
             }
@@ -264,7 +243,6 @@ public class Room {
             endMatch();
     }
 
-    // Turns p's open cards face down again. Returns " i j" for the HIDE message.
     private String releaseCards(Player p) {
         String hidden = "";
         int[] mine = { p.first, p.second };
@@ -292,8 +270,7 @@ public class Room {
         }
     }
 
-    // Safety properties we promise. Printed after every match; the experiments
-    // count how often they fail (never, unless the server runs with --unsafe).
+    // Safety check after each match: no card collected twice, scores add up.
     private void checkInvariants() {
         int collectedCards = 0, doubleCollected = 0, scoreSum = leaverScore;
         for (Card c : cards) {
@@ -310,10 +287,8 @@ public class Room {
                 + " doubleCollected=" + doubleCollected + " ok=" + ok);
     }
 
-    // ---------------------------------------------------------------- setup
-
     private void dealCards() {
-        int n = Config.ROWS * Config.COLS; // 24 cards = 12 pairs
+        int n = Config.ROWS * Config.COLS;
         String[] symbols = new String[n];
         int k = 0;
         for (String s : POWERS) {
@@ -324,7 +299,7 @@ public class Room {
             symbols[k++] = NORMAL[i % NORMAL.length];
             symbols[k++] = NORMAL[i % NORMAL.length];
         }
-        for (int i = n - 1; i > 0; i--) { // shuffle
+        for (int i = n - 1; i > 0; i--) {
             int j = random.nextInt(i + 1);
             String t = symbols[i];
             symbols[i] = symbols[j];
@@ -336,13 +311,12 @@ public class Room {
         pairsLeft = n / 2;
     }
 
-    // ------------------------------------------------------------- messages
-
+    // Event order number: the room is the single sequencer (Lecture 10).
     private int nextSeq() {
         return ++seq;
     }
 
-    // Puts the line into every player's outbox. Never blocks (see Outbox).
+    // Puts the line into every player's outbox; never blocks.
     private void broadcast(String line) {
         for (Player p : players)
             p.outbox.put(line);
@@ -367,13 +341,10 @@ public class Room {
         return list;
     }
 
-    // ---------------------------------------------------------- life cycle
-
     public synchronized boolean isClosed() {
         return closed;
     }
 
-    // Called by Lobby.removeIfEmpty (Lobby -> Room lock order).
     public synchronized boolean closeIfEmpty() {
         if (players.isEmpty())
             closed = true;

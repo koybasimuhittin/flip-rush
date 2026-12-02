@@ -63,6 +63,7 @@ private val Paper = Color(0xFFF6F1E7)
 private val Danger = Color(0xFFC62828)
 
 @Composable
+// One screen at a time, chosen by game.screen.
 fun App(game: Game) {
     MaterialTheme(colorScheme = lightColorScheme(primary = Navy, secondary = Gold, background = Paper)) {
         Surface(Modifier.fillMaxSize(), color = Paper) {
@@ -78,9 +79,8 @@ fun App(game: Game) {
     }
 }
 
-// ------------------------------------------------------------------ home
-
 @Composable
+// Name, server address, create or join a room.
 private fun HomeScreen(game: Game) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
@@ -132,7 +132,6 @@ private fun HomeScreen(game: Game) {
     }
 }
 
-// Three small cards: face down, face up, face down.
 @Composable
 private fun Logo() {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -152,7 +151,6 @@ private fun LogoCard(text: String, bg: Color, fg: Color, angle: Float) {
     ) { Text(text, fontSize = 24.sp, color = fg, fontWeight = FontWeight.Bold) }
 }
 
-// A white rounded box with a small title, used to group the home screen.
 @Composable
 private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(
@@ -168,9 +166,8 @@ private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) 
     }
 }
 
-// ----------------------------------------------------------------- lobby
-
 @Composable
+// Room code, players, host starts the match.
 private fun LobbyScreen(game: Game) {
     BackHandler { game.leave() }
     Column(
@@ -207,12 +204,10 @@ private fun LobbyScreen(game: Game) {
     }
 }
 
-// ------------------------------------------------------------------ game
-
 @Composable
+// Timer, scores, status line and the 6 x 4 card grid.
 private fun GameScreen(game: Game) {
     BackHandler { game.leave() }
-    // A clock for the lock / freeze / peek countdowns.
     var now by remember { mutableLongStateOf(SystemClock.uptimeMillis()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -249,7 +244,6 @@ private fun GameScreen(game: Game) {
             modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
         )
 
-        // 24 cards shown as 6 rows of 4, stretched to fill the free space.
         val columns = 4
         val blocked = frozen || locked
         Column(
@@ -295,6 +289,7 @@ private fun Scoreboard(game: Game) {
 }
 
 @Composable
+// Face down (tappable), face up (holder's color) or collected (faded).
 private fun CardTile(game: Game, index: Int, card: CardView, peekSymbol: String?) {
     val shape = RoundedCornerShape(10.dp)
     val base = Modifier.fillMaxSize()
@@ -321,9 +316,8 @@ private fun CardTile(game: Game, index: Int, card: CardView, peekSymbol: String?
     }
 }
 
-// ---------------------------------------------------------------- result
-
 @Composable
+// Ranking; same score = same place.
 private fun ResultScreen(game: Game) {
     BackHandler { game.leave() }
     val ranking = game.players.sortedByDescending { it.score }
@@ -336,7 +330,6 @@ private fun ResultScreen(game: Game) {
         Text("Match over", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = Navy)
         Spacer(Modifier.height(12.dp))
         ranking.forEach { p ->
-            // Same score = same place (two players with 7 points are both 1st).
             val place = 1 + ranking.count { it.score > p.score }
             val winner = place == 1
             Row(
@@ -345,7 +338,6 @@ private fun ResultScreen(game: Game) {
                     .padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // Every row starts with a badge of the same size, so numbers and cups line up.
                 Box(
                     Modifier.size(38.dp)
                         .background(if (winner) Gold else Paper, CircleShape)
@@ -371,10 +363,7 @@ private fun ResultScreen(game: Game) {
     }
 }
 
-// ---------------------------------------------------------------- buttons
-// All buttons use the app palette: navy (main action), gold (join / start),
-// and a quiet navy outline for leaving and small toggles.
-
+// Palette buttons: navy = main action, gold = join/start, navy outline = leave.
 private val ButtonShape = RoundedCornerShape(14.dp)
 
 @Composable
@@ -410,7 +399,6 @@ private fun GoldButton(
 @Composable
 private fun QuietButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, small: Boolean = false) {
     if (small) {
-        // Small "Leave" in the game bar: a navy pill, same look as the round switches next to it.
         Button(
             onClick = onClick, shape = RoundedCornerShape(50),
             colors = ButtonDefaults.buttonColors(containerColor = Navy, contentColor = Color.White),
@@ -418,7 +406,6 @@ private fun QuietButton(text: String, onClick: () -> Unit, modifier: Modifier = 
             modifier = modifier.height(38.dp),
         ) { Text(text, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
     } else {
-        // "Leave room": white with a navy outline, so it stays below the main button.
         OutlinedButton(
             onClick = onClick, shape = ButtonShape,
             border = BorderStroke(2.dp, Navy),
@@ -429,9 +416,6 @@ private fun QuietButton(text: String, onClick: () -> Unit, modifier: Modifier = 
     }
 }
 
-// Two round switches with our own icons (res/drawable/ic_music_* and ic_sound_*):
-// on  = navy circle, white symbol, gold detail
-// off = white circle with navy outline, faded symbol, crossed out
 @Composable
 private fun AudioToggles(game: Game) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -445,6 +429,7 @@ private fun AudioToggles(game: Game) {
 }
 
 @Composable
+// Round on/off switch with our own icons.
 private fun RoundToggle(on: Boolean, onIcon: Int, offIcon: Int, label: String, onClick: () -> Unit) {
     Box(
         Modifier.size(38.dp)

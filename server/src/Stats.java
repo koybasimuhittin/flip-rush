@@ -1,5 +1,4 @@
-// Totals of the safety checks done at the end of every match (Room.checkInvariants).
-// Only read by the experiments; the game itself does not need it.
+// Totals of the end-of-match safety checks, read by the experiments.
 public class Stats {
     private static int matches = 0;
     private static int pairs = 0;
@@ -18,7 +17,6 @@ public class Stats {
         matches = pairs = doubleCollected = badScoreSums = 0;
     }
 
-    // matches, pairs, doubleCollected, badScoreSums
     public static synchronized int[] snapshot() {
         return new int[] { matches, pairs, doubleCollected, badScoreSums };
     }

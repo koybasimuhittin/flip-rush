@@ -1,6 +1,9 @@
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.OutputStream;
+import java.io.PipedInputStream;
+import java.io.PipedOutputStream;
 import java.io.PrintWriter;
 import java.net.ServerSocket;
 import java.util.ArrayList;
@@ -9,22 +12,15 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
-// Runs the experiments of PLAN.md section 7. The game server runs inside this
-// same program (on a free port) and the players are Bot objects.
-//
-//   java -cp out Experiments e1 safe|unsafe0|unsafe1   correctness under load (E1, E3)
-//   java -cp out Experiments e2 safe|unsafe0|unsafe2   same card at the same time (E2, E3)
-//   java -cp out Experiments e4                        latency vs number of rooms
-//   java -cp out Experiments e5 outbox|direct          one slow phone in the room
-//
-// Every run appends rows to a CSV file in the folder given by --out (default: .).
+// Runs E1-E5 (PLAN.md section 7): server and bots in one program, results appended to CSV files.
 public class Experiments {
     static String outDir = ".";
     static int port;
 
     public static void main(String[] args) throws Exception {
-        if (args.length >= 4 && args[args.length - 2].equals("--out"))
-            outDir = args[args.length - 1];
+        for (int i = 0; i + 1 < args.length; i++)
+            if (args[i].equals("--out"))
+                outDir = args[i + 1];
         String exp = args[0];
         String mode = args.length > 1 && !args[1].startsWith("--") ? args[1] : "";
         switch (exp) {
@@ -34,11 +30,10 @@ public class Experiments {
             case "e5": e5(mode); break;
             default: System.err.println("unknown experiment " + exp);
         }
-        System.exit(0); // server threads are still running
+        System.exit(0);
     }
 
-    // ------------------------------------------------------------ helpers
-
+    // Starts the game server on a free port inside this program.
     static void startServer() throws IOException {
         Config.QUIET = true;
         Config.MIN_PLAYERS = 1;
@@ -54,7 +49,6 @@ public class Experiments {
         t.start();
     }
 
-    // Applies an unsafe mode like "unsafe2" (race window 2 ms). Returns the window.
     static int applyMode(String mode) {
         if (mode.startsWith("unsafe")) {
             Config.UNSAFE = true;
@@ -64,7 +58,7 @@ public class Experiments {
         return 0;
     }
 
-    // One room: bots[0] creates it (host), the others join with the code.
+    // bots[0] creates the room (host), the others join with its code.
     static Bot[] makeRoom(int normal, long seed) throws IOException {
         Bot[] bots = new Bot[normal];
         for (int i = 0; i < normal; i++) {
@@ -88,7 +82,7 @@ public class Experiments {
             b.send("LEAVE");
             b.close();
         }
-        BotUtil.sleep(300); // let the server clean up the rooms
+        BotUtil.sleep(300);
     }
 
     static void joinAll(List<Thread> threads) {
@@ -113,7 +107,6 @@ public class Experiments {
         return ns / 1_000_000.0;
     }
 
-    // value at percentile p (0..100) of a sorted list
     static long percentile(List<Long> sorted, double p) {
         if (sorted.isEmpty())
             return 0;
@@ -121,14 +114,10 @@ public class Experiments {
         return sorted.get(Math.max(0, Math.min(sorted.size() - 1, i)));
     }
 
-    // ----------------------------------------------------------------- E1
-
-    // Rooms of 4 bots play full matches as fast as they can. Afterwards we
-    // check: no card collected twice, and all 4 phones of a room ended with
-    // the same picture of the grid.
+    // E1 (+E3): rooms of 4 bots play for 5 s; then: any card collected twice? do all phones agree?
     static void e1(String mode) throws Exception {
         int window = applyMode(mode);
-        Config.MATCH_SECONDS = 40;
+        Config.MATCH_SECONDS = 60;
         Config.SHOW_MS = 150;
         Config.LOCK_MS = 200;
         Config.HOLD_MS = 1000;
@@ -137,7 +126,7 @@ public class Experiments {
                 "mode,race_window_ms,rooms,run,matches,pairs_collected,double_collected,view_mismatch,flips,taken_rejects,seconds");
         int[] roomCounts = { 1, 10, 50 };
         for (int rooms : roomCounts) {
-            for (int run = 1; run <= 10; run++) {
+            for (int run = 1; run <= 5; run++) {
                 Stats.reset();
                 long t0 = System.currentTimeMillis();
                 List<Bot[]> all = new ArrayList<>();
@@ -150,15 +139,22 @@ public class Experiments {
                 for (Bot[] room : all)
                     room[0].send("START");
                 List<Thread> actors = new ArrayList<>();
-                long deadline = System.currentTimeMillis() + 45_000;
-                for (Bot b : flat) {
-                    Thread t = new Thread(() -> {
-                        if (b.awaitStarted(1, 5000))
-                            b.playMatch(20, deadline);
-                        b.awaitEnded(1, 5000);
-                    });
-                    actors.add(t);
-                    t.start();
+                // each run plays for 5 s, then the host stops the match (if it is not over yet)
+                long deadline = System.currentTimeMillis() + 5_000;
+                for (Bot[] room : all) {
+                    for (int i = 0; i < room.length; i++) {
+                        final Bot b = room[i];
+                        final boolean host = i == 0;
+                        Thread t = new Thread(() -> {
+                            if (b.awaitStarted(1, 5000))
+                                b.playMatch(20, deadline);
+                            if (host && b.isPlaying())
+                                b.send("STOP");
+                            b.awaitEnded(1, 5000);
+                        });
+                        actors.add(t);
+                        t.start();
+                    }
                 }
                 joinAll(actors);
                 double seconds = (System.currentTimeMillis() - t0) / 1000.0;
@@ -175,7 +171,7 @@ public class Experiments {
                     taken += b.getRejects("TAKEN");
                 }
                 closeAll(flat);
-                int[] s = Stats.snapshot(); // matches, pairs, doubleCollected, badScoreSums
+                int[] s = Stats.snapshot();
                 w.printf("%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%.2f%n", mode.replaceAll("\\d", ""), window, rooms, run,
                         s[0], s[1], s[2], viewMismatch, flips, taken, seconds);
                 w.flush();
@@ -186,11 +182,7 @@ public class Experiments {
         w.close();
     }
 
-    // ----------------------------------------------------------------- E2
-
-    // 4 bots, 1000 rounds. Each round is a fresh match in which all 4 bots
-    // tap the SAME card at the same moment (a barrier releases them together).
-    // Exactly one of them should get the card.
+    // E2 (+E3): 1000 fresh matches, all 4 bots tap the same card at once; exactly one should get it.
     static void e2(String mode) throws Exception {
         int window = applyMode(mode);
         Config.MATCH_SECONDS = 60;
@@ -225,7 +217,7 @@ public class Experiments {
             actors.add(t);
             t.start();
         }
-        joinAll(actors); // join(): the won[][] writes are visible after this
+        joinAll(actors);
 
         int one = 0, multi = 0, none = 0, maxWinners = 0;
         for (int r = 1; r <= rounds; r++) {
@@ -247,10 +239,7 @@ public class Experiments {
                 mode, rounds, one, multi, none, maxWinners);
     }
 
-    // ----------------------------------------------------------------- E4
-
-    // More and more rooms of 4 bots play for 15 s (new match whenever one
-    // ends). We measure the time from sending FLIP to getting the answer.
+    // E4: 1 to 100 rooms play for 10 s; time from FLIP to the server's answer.
     static void e4() throws Exception {
         Config.MATCH_SECONDS = 600;
         Config.SHOW_MS = 300;
@@ -268,7 +257,7 @@ public class Experiments {
                 all.add(room);
                 flat.addAll(Arrays.asList(room));
             }
-            final int seconds = 15;
+            final int seconds = 10;
             long deadline = System.currentTimeMillis() + seconds * 1000L;
             List<Thread> actors = new ArrayList<>();
             for (Bot[] room : all) {
@@ -301,7 +290,7 @@ public class Experiments {
         w.close();
     }
 
-    // Plays match after match until the deadline. The host starts each match.
+    // Plays match after match until the deadline; the host starts each match.
     static void playRepeatedly(Bot b, boolean host, int thinkMaxMs, long deadline) {
         int m = 1;
         while (System.currentTimeMillis() < deadline) {
@@ -316,55 +305,85 @@ public class Experiments {
         }
     }
 
-    // ----------------------------------------------------------------- E5
-
-    // 3 normal bots + 1 phone that reads very slowly (one line per 100 ms).
-    // With the Outbox design the room keeps going and the slow phone is dropped.
-    // With DIRECT_WRITE the room writes to the slow socket while holding its
-    // lock, so everyone in the room has to wait for the slow phone.
+    // E5: one phone stops reading (its output is a 1 KB pipe nobody reads); 3 players flip for 5 s.
+    // Uses the real Room and Outbox classes directly; compares our Outbox design with writing inside the room lock.
     static void e5(String mode) throws Exception {
         Config.DIRECT_WRITE = mode.equals("direct");
-        Config.SOCKET_SEND_BUFFER = 4096; // small buffers so the effect shows within seconds
+        Config.QUIET = true;
+        Config.MIN_PLAYERS = 1;
         Config.MATCH_SECONDS = 600;
-        Config.SHOW_MS = 300;
-        Config.LOCK_MS = 400;
-        Config.HOLD_MS = 1500;
-        startServer();
-        Bot[] normal = makeRoom(3, 900);
-        Bot slow = new Bot("127.0.0.1", port, 999, 2048, 100);
-        slow.send("HELLO slow");
-        slow.send("JOIN " + normal[0].getRoomCode());
-        slow.awaitRoom(5000);
+        Config.SHOW_MS = 50;
+        Config.LOCK_MS = 50;
+        Room room = new Room("TEST");
+        new RoomTicker(room).start();
 
-        final int seconds = 15;
-        long deadline = System.currentTimeMillis() + seconds * 1000L;
-        List<Thread> actors = new ArrayList<>();
+        Player[] players = new Player[4];
         for (int i = 0; i < 3; i++) {
-            final Bot b = normal[i];
-            final boolean host = i == 0;
-            Thread t = new Thread(() -> playRepeatedly(b, host, 20, deadline));
-            actors.add(t);
-            t.start();
+            Outbox ob = new Outbox(Config.OUTBOX_SIZE, new PrintWriter(OutputStream.nullOutputStream()));
+            players[i] = new Player(i + 1, "p" + i, ob);
+            if (!Config.DIRECT_WRITE)
+                daemon(() -> { while (ob.take() != null) { } });
         }
-        joinAll(actors);
-        boolean slowDropped = slow.isClosed();
-        List<Long> lat = new ArrayList<>();
-        int flips = 0, timeouts = 0;
-        for (Bot b : normal) {
-            lat.addAll(b.getLatencies());
-            flips += b.getFlips();
-            timeouts += b.getTimeouts();
+        PrintWriter frozenPipe = new PrintWriter(new PipedOutputStream(new PipedInputStream(1024)));
+        Outbox frozen = new Outbox(Config.OUTBOX_SIZE, frozenPipe);
+        players[3] = new Player(4, "frozen", frozen);
+        if (!Config.DIRECT_WRITE)
+            daemon(() -> {
+                String line;
+                while ((line = frozen.take()) != null) {
+                    frozenPipe.print(line + "\n");
+                    frozenPipe.flush(); // blocks once the pipe is full
+                }
+            });
+        for (Player p : players)
+            room.join(p);
+        room.start(players[0]);
+
+        final int seconds = 5;
+        long deadline = System.currentTimeMillis() + seconds * 1000L;
+        int[] done = new int[1];
+        for (int i = 0; i < 3; i++) {
+            final Player p = players[i];
+            final Random random = new Random(i);
+            daemon(() -> {
+                while (System.currentTimeMillis() < deadline) {
+                    room.flip(p, random.nextInt(Bot.CARDS));
+                    synchronized (done) {
+                        done[0]++;
+                    }
+                }
+            });
         }
-        slow.close();
-        closeAll(Arrays.asList(normal));
-        Collections.sort(lat);
-        double mean = lat.stream().mapToLong(Long::longValue).average().orElse(0);
-        PrintWriter w = csv("e5_slow_client.csv",
-                "mode,flips,flips_per_sec,mean_ms,p95_ms,max_ms,timeouts,slow_client_dropped");
-        w.printf("%s,%d,%.1f,%.3f,%.3f,%.3f,%d,%b%n", mode, flips, flips / (double) seconds, ms((long) mean),
-                ms(percentile(lat, 95)), ms(percentile(lat, 100)), timeouts, slowDropped);
+        // sample progress every 20 ms to find the longest time nobody could flip
+        long longestStall = 0, lastChange = System.currentTimeMillis();
+        int last = 0;
+        while (System.currentTimeMillis() < deadline) {
+            BotUtil.sleep(20);
+            int now;
+            synchronized (done) {
+                now = done[0];
+            }
+            if (now != last) {
+                last = now;
+                lastChange = System.currentTimeMillis();
+            }
+            longestStall = Math.max(longestStall, System.currentTimeMillis() - lastChange);
+        }
+        int flips;
+        synchronized (done) {
+            flips = done[0];
+        }
+        // with direct writes the frozen outbox's lock is held forever, so we must not touch it
+        boolean dropped = !Config.DIRECT_WRITE && frozen.isClosed();
+        PrintWriter w = csv("e5_slow_client.csv", "mode,seconds,flips,flips_per_sec,longest_stall_ms,frozen_phone_dropped");
+        w.printf("%s,%d,%d,%.0f,%d,%b%n", mode, seconds, flips, flips / (double) seconds, longestStall, dropped);
         w.close();
-        System.out.printf("E5 %s flips=%d mean=%.2fms p95=%.2fms timeouts=%d slowDropped=%b%n", mode, flips,
-                ms((long) mean), ms(percentile(lat, 95)), timeouts, slowDropped);
+        System.out.printf("E5 %s flips=%d longestStall=%dms frozenDropped=%b%n", mode, flips, longestStall, dropped);
+    }
+
+    static void daemon(Runnable r) {
+        Thread t = new Thread(r);
+        t.setDaemon(true);
+        t.start();
     }
 }

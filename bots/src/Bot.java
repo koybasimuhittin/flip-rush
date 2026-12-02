@@ -10,19 +10,13 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Random;
 
-// A fake phone for the experiments. It speaks the same text protocol as the
-// Android app. A reader thread applies server events; the experiment thread
-// that drives the bot picks cards and waits for answers.
-//
-// The bot is a monitor: the state below is only touched inside synchronized
-// methods, and waiting threads are woken with notifyAll() (Lecture 3).
+// Fake phone for the experiments. A monitor: the reader thread updates it, the driver waits on it.
 public class Bot {
     static final int CARDS = 24;
 
     private final Socket socket;
     private final PrintWriter out;
     private final Random random;
-    private final int slowReadMs; // E5: read one line every slowReadMs (0 = normal)
 
     private int myId = 0;
     private String roomCode = null;
@@ -31,28 +25,23 @@ public class Bot {
     private boolean playing = false;
     private boolean closed = false;
 
-    private final String[] known = new String[CARDS]; // last symbol seen on each card
-    private final int[] holder = new int[CARDS];      // player holding it face up, 0 = nobody
-    private final int[] collectedBy = new int[CARDS]; // player who found it, 0 = nobody
-    private final ArrayList<Integer> mine = new ArrayList<>(); // my face-up cards
+    private final String[] known = new String[CARDS];
+    private final int[] holder = new int[CARDS];
+    private final int[] collectedBy = new int[CARDS];
+    private final ArrayList<Integer> mine = new ArrayList<>();
 
-    // the FLIP we are waiting for
     private int waitingCard = -1;
-    private String outcome = null; // "WIN" or the REJECT reason
+    private String outcome = null;
     private long sentAt = 0;
 
-    // measurements
     final ArrayList<Long> latenciesNs = new ArrayList<>();
     private int flips = 0;
     private int timeouts = 0;
     private final HashMap<String, Integer> rejects = new HashMap<>();
 
-    public Bot(String host, int port, long seed, int receiveBuffer, int slowReadMs) throws IOException {
+    public Bot(String host, int port, long seed) throws IOException {
         this.random = new Random(seed);
-        this.slowReadMs = slowReadMs;
         socket = new Socket();
-        if (receiveBuffer > 0)
-            socket.setReceiveBufferSize(receiveBuffer);
         socket.connect(new InetSocketAddress(host, port), 5000);
         socket.setTcpNoDelay(true);
         out = new PrintWriter(new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8));
@@ -60,12 +49,6 @@ public class Bot {
         reader.setDaemon(true);
         reader.start();
     }
-
-    public Bot(String host, int port, long seed) throws IOException {
-        this(host, port, seed, 0, 0);
-    }
-
-    // ------------------------------------------------------------ network
 
     public void send(String line) {
         synchronized (out) {
@@ -81,8 +64,6 @@ public class Bot {
                     new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
             String line;
             while (true) {
-                if (slowReadMs > 0)
-                    BotUtil.sleep(slowReadMs);
                 line = in.readLine();
                 if (line == null)
                     break;
@@ -102,8 +83,6 @@ public class Bot {
         } catch (IOException e) {
         }
     }
-
-    // ------------------------------------------------------- server events
 
     private synchronized void handle(String[] w) {
         switch (w[0]) {
@@ -172,10 +151,7 @@ public class Bot {
         latenciesNs.add(System.nanoTime() - sentAt);
     }
 
-    // ---------------------------------------------------------- actions
-
-    // Sends FLIP and waits for our REVEAL or a REJECT. Returns "WIN", the
-    // reject reason, or "TIMEOUT".
+    // Sends FLIP and waits for our REVEAL or a REJECT (records the latency).
     public synchronized String flipAndWait(int card, long timeoutMs) {
         waitingCard = card;
         outcome = null;
@@ -196,11 +172,10 @@ public class Bot {
         return outcome == null ? "CLOSED" : outcome;
     }
 
-    // A simple player with perfect memory: finish a pair if it can, otherwise
-    // try a known pair, otherwise open a random hidden card. -1 = nothing to do now.
+    // Perfect-memory player: finish a pair, else try a known pair, else a random hidden card.
     public synchronized int chooseCard() {
         if (mine.size() >= 2)
-            return -1; // wrong pair still showing
+            return -1;
         if (mine.size() == 1) {
             String s = known[mine.get(0)];
             for (int i = 0; i < CARDS; i++)
@@ -232,7 +207,6 @@ public class Bot {
         return holder[i] == 0 && collectedBy[i] == 0;
     }
 
-    // Plays until the match ends or the deadline passes.
     public void playMatch(int thinkMaxMs, long deadlineMs) {
         while (isPlaying() && System.currentTimeMillis() < deadlineMs) {
             int card = chooseCard();
@@ -247,8 +221,6 @@ public class Bot {
                 BotUtil.sleep(random.nextInt(thinkMaxMs + 1));
         }
     }
-
-    // --------------------------------------------------------- waiting
 
     public synchronized boolean awaitRoom(long timeoutMs) {
         long deadline = System.currentTimeMillis() + timeoutMs;
@@ -270,8 +242,6 @@ public class Bot {
             BotUtil.waitMs(this, deadline - System.currentTimeMillis());
         return matchesEnded >= n;
     }
-
-    // ---------------------------------------------------------- results
 
     public synchronized boolean isPlaying() {
         return playing && !closed;
