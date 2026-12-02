@@ -327,22 +327,42 @@ private fun CardTile(game: Game, index: Int, card: CardView, peekSymbol: String?
 private fun ResultScreen(game: Game) {
     BackHandler { game.leave() }
     val ranking = game.players.sortedByDescending { it.score }
-    val best = ranking.firstOrNull()?.score ?: 0
     Column(
         Modifier.fillMaxSize().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Spacer(Modifier.height(24.dp))
         Text("Match over", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = Navy)
         Spacer(Modifier.height(12.dp))
-        ranking.forEachIndexed { rank, p ->
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Text(if (p.score == best) "🏆" else "${rank + 1}.", fontSize = 24.sp, modifier = Modifier.width(48.dp))
-                Box(Modifier.size(14.dp).background(Symbols.playerColor(game.colorIndexOf(p.id)), CircleShape))
-                Spacer(Modifier.width(10.dp))
-                Text(if (p.id == game.myId) "${p.name} (you)" else p.name, fontSize = 20.sp, modifier = Modifier.weight(1f))
-                Text("${p.score}", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        ranking.forEach { p ->
+            // Same score = same place (two players with 7 points are both 1st).
+            val place = 1 + ranking.count { it.score > p.score }
+            val winner = place == 1
+            Row(
+                Modifier.fillMaxWidth()
+                    .background(Color.White, RoundedCornerShape(14.dp))
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                // Every row starts with a badge of the same size, so numbers and cups line up.
+                Box(
+                    Modifier.size(38.dp)
+                        .background(if (winner) Gold else Paper, CircleShape)
+                        .border(2.dp, Navy, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (winner) Image(painterResource(R.drawable.ic_trophy), "Winner", Modifier.size(24.dp))
+                    else Text("$place", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Navy)
+                }
+                Spacer(Modifier.width(12.dp))
+                Box(Modifier.size(12.dp).background(Symbols.playerColor(game.colorIndexOf(p.id)), CircleShape))
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    if (p.id == game.myId) "${p.name} (you)" else p.name,
+                    fontSize = 19.sp, color = Color.Black, modifier = Modifier.weight(1f),
+                )
+                Text("${p.score}", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Navy)
             }
         }
         Spacer(Modifier.weight(1f))
