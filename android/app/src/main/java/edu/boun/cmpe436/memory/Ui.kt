@@ -56,7 +56,6 @@ private val Navy = Color(0xFF2B3A67)
 private val Gold = Color(0xFFF2B84B)
 private val Paper = Color(0xFFF6F1E7)
 private val Danger = Color(0xFFC62828)
-private val Green = Color(0xFF29A36A)
 
 @Composable
 fun App(game: Game) {
@@ -125,9 +124,9 @@ private fun HomeScreen(game: Game) {
             )
             Button(
                 onClick = { game.joinRoom() }, enabled = !game.busy,
-                colors = ButtonDefaults.buttonColors(containerColor = Green),
-                modifier = Modifier.width(220.dp).height(52.dp),
-            ) { Text("Join", fontSize = 17.sp) }
+                colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Navy),
+                modifier = Modifier.width(130.dp).height(42.dp),
+            ) { Text("Join", fontSize = 16.sp, fontWeight = FontWeight.Bold) }
         }
 
         if (game.busy) Text("Connecting…", color = Navy)
