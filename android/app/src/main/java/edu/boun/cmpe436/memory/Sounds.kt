@@ -5,6 +5,8 @@ import android.content.SharedPreferences
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.SoundPool
+import android.os.Handler
+import android.os.Looper
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -38,21 +40,35 @@ class Sounds(context: Context, private val prefs: SharedPreferences) {
 
     private val music: MediaPlayer? = MediaPlayer.create(context, R.raw.music)?.apply {
         isLooping = true
-        setVolume(0.35f, 0.35f)
+        setVolume(0.25f, 0.25f)
     }
 
-    var on by mutableStateOf(prefs.getBoolean("sound", true))
+    // Two separate switches, both remembered between app starts.
+    var musicOn by mutableStateOf(prefs.getBoolean("music", true))
+        private set
+    var effectsOn by mutableStateOf(prefs.getBoolean("effects", true))
         private set
     private var visible = false
+    private val ui = Handler(Looper.getMainLooper())
 
-    fun play(sfx: Sfx, volume: Float = 1f) {
-        if (on) pool.play(ids.getValue(sfx), volume, volume, 1, 0, 1f)
+    // delayMs lets a sound wait a moment, e.g. so the wrong-pair sound does
+    // not land on top of the card flip sound.
+    fun play(sfx: Sfx, volume: Float = 1f, delayMs: Long = 0) {
+        if (!effectsOn) return
+        val id = ids.getValue(sfx)
+        if (delayMs == 0L) pool.play(id, volume, volume, 1, 0, 1f)
+        else ui.postDelayed({ if (effectsOn) pool.play(id, volume, volume, 1, 0, 1f) }, delayMs)
     }
 
-    fun toggle() {
-        on = !on
-        prefs.edit().putBoolean("sound", on).apply()
+    fun toggleMusic() {
+        musicOn = !musicOn
+        prefs.edit().putBoolean("music", musicOn).apply()
         updateMusic()
+    }
+
+    fun toggleEffects() {
+        effectsOn = !effectsOn
+        prefs.edit().putBoolean("effects", effectsOn).apply()
     }
 
     // Music only plays while the app is on screen.
@@ -73,7 +89,7 @@ class Sounds(context: Context, private val prefs: SharedPreferences) {
 
     private fun updateMusic() {
         val m = music ?: return
-        if (on && visible) {
+        if (musicOn && visible) {
             if (!m.isPlaying) m.start()
         } else if (m.isPlaying) {
             m.pause()

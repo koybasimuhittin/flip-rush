@@ -175,7 +175,7 @@ class Game(private val prefs: SharedPreferences, val sounds: Sounds) {
             "LOCK" -> if (w[2].toInt() == myId) {
                 lockedUntil = SystemClock.uptimeMillis() + w[3].toLong()
                 status = "Wrong pair! Wait a moment."
-                sounds.play(Sfx.WRONG)
+                sounds.play(Sfx.WRONG, 0.8f, delayMs = 350)
             }
             "FREEZE" -> {
                 val who = w[2].toInt()

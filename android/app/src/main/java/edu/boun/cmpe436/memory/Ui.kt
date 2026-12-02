@@ -87,7 +87,7 @@ private fun HomeScreen(game: Game) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { SoundToggle(game) }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { AudioToggles(game) }
         Logo()
         Text("Flip Rush", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = Navy)
         Text("No turns. Everyone flips at once.", color = Color.DarkGray, textAlign = TextAlign.Center)
@@ -178,7 +178,7 @@ private fun LobbyScreen(game: Game) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { SoundToggle(game) }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { AudioToggles(game) }
         Text("Room code", color = Color.Gray)
         Text(game.roomCode, fontSize = 56.sp, fontWeight = FontWeight.Bold, letterSpacing = 8.sp, color = Navy)
         Text("Share this code with your friends", color = Color.Gray)
@@ -230,7 +230,7 @@ private fun GameScreen(game: Game) {
             Spacer(Modifier.weight(1f))
             Text(game.roomCode, color = Color.Gray, fontSize = 13.sp, letterSpacing = 2.sp)
             Spacer(Modifier.width(8.dp))
-            SoundToggle(game)
+            AudioToggles(game)
             Spacer(Modifier.width(6.dp))
             QuietButton("Leave", { game.leave() }, small = true)
         }
@@ -396,22 +396,33 @@ private fun QuietButton(text: String, onClick: () -> Unit, modifier: Modifier = 
     ) { Text(text, fontSize = if (small) 13.sp else 15.sp, fontWeight = FontWeight.SemiBold) }
 }
 
-// Round sound switch with our own icons (res/drawable/ic_sound_on / ic_sound_off):
-// on  = navy circle, white speaker, gold waves
-// off = white circle with navy outline, faded speaker and a cross
+// Two round switches with our own icons (res/drawable/ic_music_* and ic_sound_*):
+// on  = navy circle, white symbol, gold detail
+// off = white circle with navy outline, faded symbol, crossed out
 @Composable
-private fun SoundToggle(game: Game) {
-    val on = game.sounds.on
+private fun AudioToggles(game: Game) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        RoundToggle(game.sounds.musicOn, R.drawable.ic_music_on, R.drawable.ic_music_off, "Music") {
+            game.sounds.toggleMusic()
+        }
+        RoundToggle(game.sounds.effectsOn, R.drawable.ic_sound_on, R.drawable.ic_sound_off, "Sound effects") {
+            game.sounds.toggleEffects()
+        }
+    }
+}
+
+@Composable
+private fun RoundToggle(on: Boolean, onIcon: Int, offIcon: Int, label: String, onClick: () -> Unit) {
     Box(
         Modifier.size(38.dp)
             .background(if (on) Navy else Color.White, CircleShape)
             .border(1.5.dp, if (on) Navy else Navy.copy(alpha = 0.45f), CircleShape)
-            .clickable { game.sounds.toggle() },
+            .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Image(
-            painter = painterResource(if (on) R.drawable.ic_sound_on else R.drawable.ic_sound_off),
-            contentDescription = if (on) "Sound on" else "Sound off",
+            painter = painterResource(if (on) onIcon else offIcon),
+            contentDescription = "$label ${if (on) "on" else "off"}",
             modifier = Modifier.size(22.dp),
         )
     }

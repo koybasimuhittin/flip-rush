@@ -90,10 +90,10 @@ def place(track, sig, at_sec, gain=1.0):
     track[start:end] += sig[: end - start] * gain
 
 
-def save(name, sig, peak=0.9):
+def save(name, sig, peak=0.9, folder=None):
     sig = sig / max(1e-9, np.max(np.abs(sig))) * peak
     data = (sig * 32767).astype("<i2").tobytes()
-    path = os.path.join(OUT, name + ".wav")
+    path = os.path.join(folder or OUT, name + ".wav")
     with wave.open(path, "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
@@ -103,42 +103,60 @@ def save(name, sig, peak=0.9):
 
 
 # -------------------------------------------------------------------- music
+# Every track is a seamless loop: sound that rings past the end of the loop is
+# wrapped around to the start (loop_place), so there is no click at the seam.
 
-def music():
-    """16 second loop, 120 BPM, chords C - Am - F - G twice.
-    Soft kick + hats, triangle bass, plucky arpeggio, simple bell melody."""
-    bpm = 120
-    beat = 60 / bpm
-    bars = 8
-    total = bars * 4 * beat
-    track = np.zeros(int(total * RATE))
+def loop_place(track, sig, at_sec, gain=1.0):
+    start = int(at_sec * RATE) % len(track)
+    first = min(len(sig), len(track) - start)
+    track[start:start + first] += sig[:first] * gain
+    rest = sig[first:]
+    if len(rest):
+        track[:len(rest)] += rest[:len(track)] * gain
 
+
+def loop_lowpass(track, strength):
+    """Low-pass for a loop: the filter starts with the sound from the end of
+    the loop, so the start and the end still join without a jump."""
+    warm = min(len(track), RATE)
+    return lowpass(np.concatenate([track[-warm:], track]), strength)[warm:]
+
+
+def level(track, rms=0.17, peak=0.95):
+    """Make all tracks about equally loud."""
+    gain = min(rms / np.sqrt(np.mean(track ** 2)), peak / np.max(np.abs(track)))
+    return track * gain
+
+
+def kick(sec=0.25):
+    t = t_axis(sec)
+    return np.sin(2 * np.pi * (50 + 90 * np.exp(-t * 30)) * t) * np.exp(-t * 14)
+
+
+def hat(sec=0.05):
+    return env(np.diff(noise(sec), prepend=0), 0.001, 0.01, decay=60)
+
+
+def music_arcade():
+    """'Arcade': 120 BPM, C - Am - F - G. Bass, plucky arpeggio, bell melody."""
+    beat = 60 / 120
+    track = np.zeros(int(32 * beat * RATE))
     chords = [["C3", "E4", "G4", "C5"], ["A2", "C4", "E4", "A4"],
               ["F2", "A3", "C4", "F4"], ["G2", "B3", "D4", "G4"]] * 2
-
     for bar, chord in enumerate(chords):
         bar_start = bar * 4 * beat
         root = note(chord[0])
-        # bass: eighth notes, root / octave
-        for e in range(8):
+        for e in range(8):  # bass: eighth notes, root / octave
             f = root if e % 2 == 0 else root * 2
-            place(track, env(triangle(f, beat / 2 * 0.9), 0.005, 0.03), bar_start + e * beat / 2, 0.35)
-        # arpeggio: sixteenth notes over the upper chord tones
+            loop_place(track, env(triangle(f, beat / 2 * 0.9), 0.005, 0.03), bar_start + e * beat / 2, 0.35)
         tones = [note(n) for n in chord[1:]] + [note(chord[2]) * 2]
-        for s in range(16):
-            f = tones[[0, 1, 2, 3, 2, 1, 0, 1][s % 8]]
-            pluck = env(soft_square(f, beat / 4, 3), 0.002, 0.02, decay=18)
-            place(track, pluck, bar_start + s * beat / 4, 0.10)
-        # drums: kick on 1 and 3, hat on off-beats
-        for b in range(4):
+        for s16 in range(16):  # arpeggio: sixteenth notes
+            f = tones[[0, 1, 2, 3, 2, 1, 0, 1][s16 % 8]]
+            loop_place(track, env(soft_square(f, beat / 4, 3), 0.002, 0.02, decay=18), bar_start + s16 * beat / 4, 0.10)
+        for b in range(4):  # kick on 1 and 3, hat on off-beats
             if b % 2 == 0:
-                t = t_axis(0.25)
-                kick = np.sin(2 * np.pi * (50 + 90 * np.exp(-t * 30)) * t) * np.exp(-t * 14)
-                place(track, kick, bar_start + b * beat, 0.45)
-            hat = env(np.diff(noise(0.05), prepend=0), 0.001, 0.01, decay=60)
-            place(track, hat, bar_start + b * beat + beat / 2, 0.06)
-
-    # melody (beats from loop start, note, length in beats)
+                loop_place(track, kick(), bar_start + b * beat, 0.45)
+            loop_place(track, hat(), bar_start + b * beat + beat / 2, 0.06)
     melody = [
         (0, "E5", 1), (1, "G5", 1), (2, "C6", 1.5), (3.5, "B5", 0.5),
         (4, "A5", 1), (5, "G5", 1), (6, "E5", 2),
@@ -150,14 +168,113 @@ def music():
         (28, "B5", 1.5), (29.5, "A5", 0.5), (30, "G5", 2),
     ]
     for start, n, length in melody:
-        place(track, bell(note(n), length * beat + 0.3), start * beat, 0.22)
+        loop_place(track, bell(note(n), length * beat + 0.3), start * beat, 0.22)
+    return loop_lowpass(track, 0.35)
 
-    track = lowpass(track, 0.35)
-    # short fades at the seam so the loop does not click
-    fade = int(0.01 * RATE)
-    track[:fade] *= np.linspace(0, 1, fade)
-    track[-fade:] *= np.linspace(1, 0, fade)
-    save("music", track, peak=0.8)
+
+def electric_piano(f, sec):
+    """Soft electric piano: sine + a little 2nd harmonic, slow tremolo."""
+    t = t_axis(sec)
+    tone = np.sin(2 * np.pi * f * t) + 0.25 * np.sin(2 * np.pi * 2 * f * t) * np.exp(-t * 3)
+    return env(tone * (1 + 0.15 * np.sin(2 * np.pi * 4.5 * t)), 0.01, 0.3, decay=1.2)
+
+
+def music_lofi():
+    """'Lo-fi': 84 BPM, Fmaj7 - Em7 - Dm7 - Cmaj7. Mellow piano chords,
+    round bass, soft drums and a little vinyl crackle. The calmest beat."""
+    beat = 60 / 84
+    track = np.zeros(int(32 * beat * RATE))
+    chords = [["F2", "A3", "C4", "E4"], ["E2", "G3", "B3", "D4"],
+              ["D2", "F3", "A3", "C4"], ["C2", "E3", "G3", "B3"]] * 2
+    for bar, chord in enumerate(chords):
+        bar_start = bar * 4 * beat
+        for hit, length in [(0, 1.5), (1.5, 2.5)]:  # chord on 1 and on the "and" of 2
+            for n in chord[1:]:
+                loop_place(track, electric_piano(note(n), length * beat + 0.4), bar_start + hit * beat, 0.16)
+        root = note(chord[0])
+        for hit, length in [(0, 1.5), (2.5, 1.5)]:
+            t = t_axis(length * beat)
+            loop_place(track, env(np.sin(2 * np.pi * root * t), 0.01, 0.1), bar_start + hit * beat, 0.45)
+        loop_place(track, kick(), bar_start, 0.35)
+        loop_place(track, kick(), bar_start + 2.5 * beat, 0.25)
+        for b in (1, 3):  # soft snare
+            loop_place(track, lowpass(noise(0.15), 0.5) * np.exp(-t_axis(0.15) * 22), bar_start + b * beat, 0.18)
+        for e in range(8):
+            loop_place(track, hat(0.03), bar_start + e * beat / 2, 0.025 if e % 2 else 0.04)
+    crackle = noise(len(track) / RATE) * (rng.uniform(0, 1, len(track)) > 0.9985)
+    track += crackle * 0.08
+    melody = [(4, "E5", 2), (6, "D5", 2), (12, "C5", 1), (13, "D5", 1), (14, "E5", 2),
+              (20, "G5", 2), (22, "E5", 2), (28, "D5", 1), (29, "C5", 3)]
+    for start, n, length in melody:
+        loop_place(track, bell(note(n), length * beat + 0.5), start * beat, 0.10)
+    return loop_lowpass(track, 0.55)
+
+
+def marimba(f, sec):
+    t = t_axis(sec)
+    return (np.sin(2 * np.pi * f * t) + 0.2 * np.sin(2 * np.pi * 3.9 * f * t) * np.exp(-t * 30)) * np.exp(-t * 9)
+
+
+def music_marimba():
+    """'Marimba': 100 BPM, C - G - Am - F. Wooden marimba patterns and a
+    light shaker. Playful like a puzzle game, without drums."""
+    beat = 60 / 100
+    track = np.zeros(int(32 * beat * RATE))
+    chords = [["C3", "C4", "E4", "G4"], ["G2", "B3", "D4", "G4"],
+              ["A2", "A3", "C4", "E4"], ["F2", "A3", "C4", "F4"]] * 2
+    pattern = [0, 1, 2, 1, 3, 2, 1, 2]
+    for bar, chord in enumerate(chords):
+        bar_start = bar * 4 * beat
+        tones = [note(n) for n in chord[1:]] + [note(chord[1]) * 2]
+        for e in range(8):
+            loop_place(track, marimba(tones[pattern[e]], 0.6), bar_start + e * beat / 2, 0.22)
+        for b in (0, 2):
+            loop_place(track, marimba(note(chord[0]), 1.0), bar_start + b * beat, 0.4)
+        for e in range(8):  # shaker
+            sh = np.diff(noise(0.06), prepend=0) * np.exp(-t_axis(0.06) * 50)
+            loop_place(track, sh, bar_start + e * beat / 2 + beat / 4, 0.04)
+    melody = [(0, "G5", 1), (1, "E5", 1), (2, "C6", 2), (4, "D6", 1), (5, "B5", 1), (6, "G5", 2),
+              (8, "A5", 1), (9, "C6", 1), (10, "E6", 2), (12, "C6", 1), (13, "A5", 1), (14, "F5", 2),
+              (16, "G5", 0.5), (16.5, "A5", 0.5), (17, "G5", 1), (18, "E5", 2),
+              (20, "D5", 1), (21, "G5", 1), (22, "B5", 2), (24, "C6", 1), (25, "A5", 1), (26, "E5", 2),
+              (28, "F5", 1), (29, "A5", 1), (30, "C6", 2)]
+    for start, n, _ in melody:
+        loop_place(track, marimba(note(n), 0.8), start * beat, 0.25)
+    return loop_lowpass(track, 0.3)
+
+
+def pad(freqs, sec):
+    """Warm pad: three slightly detuned sines per note, slow fade in and out."""
+    t = t_axis(sec)
+    out = np.zeros_like(t)
+    for f in freqs:
+        for d in (0.997, 1.0, 1.003):
+            out += np.sin(2 * np.pi * f * d * t)
+    return env(out / len(freqs), 1.2, 1.5)
+
+
+def music_ambient():
+    """'Ambient': 70 BPM, Am - F - C - G, two bars each. Slow warm pads and a
+    few soft bells. No beat at all, the most relaxing one."""
+    beat = 60 / 70
+    track = np.zeros(int(32 * beat * RATE))
+    chords = [["A2", "E3", "A3", "C4", "E4"], ["F2", "C3", "F3", "A3", "C4"],
+              ["C3", "G3", "C4", "E4", "G4"], ["G2", "D3", "G3", "B3", "D4"]]
+    for i, chord in enumerate(chords):
+        loop_place(track, pad([note(n) for n in chord], 8 * beat + 1.5), i * 8 * beat, 0.35)
+    bells = [(1, "E5"), (5, "A5"), (10, "C6"), (14, "A5"), (17, "G5"), (21, "E5"), (26, "D5"), (30, "B4")]
+    for start, n in bells:
+        loop_place(track, bell(note(n), 2.5), start * beat, 0.18)
+    return loop_lowpass(track, 0.5)
+
+
+TRACKS = {
+    "arcade": music_arcade,
+    "lofi": music_lofi,
+    "marimba": music_marimba,
+    "ambient": music_ambient,
+}
+CHOSEN = "arcade"  # the track that goes into the app as music.wav
 
 
 # ------------------------------------------------------------ sound effects
@@ -177,10 +294,11 @@ def sfx_match():
 
 
 def sfx_wrong():
-    out = np.zeros(int(0.35 * RATE))
-    place(out, env(soft_square(note("A3"), 0.14, 3), 0.005, 0.03), 0.0, 0.6)
-    place(out, env(soft_square(note("E3"), 0.2, 3), 0.005, 0.08, decay=6), 0.13, 0.6)
-    save("sfx_wrong", lowpass(out, 0.5), 0.6)
+    """Wrong pair: two soft, low wooden knocks going down."""
+    out = np.zeros(int(0.4 * RATE))
+    place(out, marimba(note("E4"), 0.25), 0.0, 0.5)
+    place(out, marimba(note("B3"), 0.3), 0.12, 0.5)
+    save("sfx_wrong", lowpass(out, 0.4), 0.45)
 
 
 def sfx_taken():
@@ -238,7 +356,14 @@ def sfx_steal():
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    music()
+    previews = os.path.join(os.path.dirname(__file__), "music_previews")
+    os.makedirs(previews, exist_ok=True)
+    for name, make in TRACKS.items():
+        track = level(make())
+        peak = np.max(np.abs(track))
+        save(name, track, peak, folder=previews)
+        if name == CHOSEN:
+            save("music", track, peak)
     sfx_flip()
     sfx_match()
     sfx_wrong()
