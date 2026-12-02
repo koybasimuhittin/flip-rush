@@ -1,5 +1,7 @@
 package edu.boun.cmpe436.memory
 
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.OutlinedButton
@@ -394,7 +396,23 @@ private fun QuietButton(text: String, onClick: () -> Unit, modifier: Modifier = 
     ) { Text(text, fontSize = if (small) 13.sp else 15.sp, fontWeight = FontWeight.SemiBold) }
 }
 
+// Round sound switch with our own icons (res/drawable/ic_sound_on / ic_sound_off):
+// on  = navy circle, white speaker, gold waves
+// off = white circle with navy outline, faded speaker and a cross
 @Composable
 private fun SoundToggle(game: Game) {
-    QuietButton(if (game.sounds.on) "🔊" else "🔇", { game.sounds.toggle() }, small = true)
+    val on = game.sounds.on
+    Box(
+        Modifier.size(38.dp)
+            .background(if (on) Navy else Color.White, CircleShape)
+            .border(1.5.dp, if (on) Navy else Navy.copy(alpha = 0.45f), CircleShape)
+            .clickable { game.sounds.toggle() },
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(
+            painter = painterResource(if (on) R.drawable.ic_sound_on else R.drawable.ic_sound_off),
+            contentDescription = if (on) "Sound on" else "Sound off",
+            modifier = Modifier.size(22.dp),
+        )
+    }
 }
