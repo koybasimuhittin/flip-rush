@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -190,15 +189,18 @@ private fun GameScreen(game: Game) {
             modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
         )
 
-        // 24 cards shown as 6 rows of 4.
+        // 24 cards shown as 6 rows of 4, stretched to fill the free space.
         val columns = 4
         val blocked = frozen || locked
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.alpha(if (blocked) 0.6f else 1f)) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.weight(1f).alpha(if (blocked) 0.6f else 1f),
+        ) {
             for (r in 0 until (game.cards.size + columns - 1) / columns) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.weight(1f)) {
                     for (c in 0 until columns) {
                         val i = r * columns + c
-                        Box(Modifier.weight(1f)) {
+                        Box(Modifier.weight(1f).fillMaxSize()) {
                             if (i < game.cards.size)
                                 CardTile(game, i, game.cards[i], if (peeking) game.peek[i] else null)
                         }
@@ -206,7 +208,6 @@ private fun GameScreen(game: Game) {
                 }
             }
         }
-        Spacer(Modifier.weight(1f))
         Text(
             "👁 see all cards   ❄️ freeze top rival   💰 steal from top rival",
             fontSize = 12.sp, color = Color.Gray, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
@@ -236,7 +237,7 @@ private fun Scoreboard(game: Game) {
 @Composable
 private fun CardTile(game: Game, index: Int, card: CardView, peekSymbol: String?) {
     val shape = RoundedCornerShape(10.dp)
-    val base = Modifier.fillMaxWidth().aspectRatio(0.8f)
+    val base = Modifier.fillMaxSize()
     when {
         card.collectedBy != 0 -> Box(
             base.background(Symbols.playerColor(game.colorIndexOf(card.collectedBy)).copy(alpha = 0.25f), shape),
