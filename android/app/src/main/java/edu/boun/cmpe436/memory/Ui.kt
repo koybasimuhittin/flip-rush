@@ -226,7 +226,9 @@ private fun GameScreen(game: Game) {
 
     Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("⏱ ${game.timeLeft}s", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Navy)
+            Image(painterResource(R.drawable.ic_timer), contentDescription = "Time left", modifier = Modifier.size(26.dp))
+            Spacer(Modifier.width(6.dp))
+            Text("${game.timeLeft}s", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Navy)
             Spacer(Modifier.weight(1f))
             Text(game.roomCode, color = Color.Gray, fontSize = 13.sp, letterSpacing = 2.sp)
             Spacer(Modifier.width(8.dp))
@@ -387,13 +389,24 @@ private fun GoldButton(
 
 @Composable
 private fun QuietButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, small: Boolean = false) {
-    OutlinedButton(
-        onClick = onClick, shape = ButtonShape,
-        border = BorderStroke(1.5.dp, Navy.copy(alpha = 0.45f)),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = Navy),
-        contentPadding = PaddingValues(horizontal = if (small) 10.dp else 20.dp),
-        modifier = modifier.height(if (small) 34.dp else 44.dp),
-    ) { Text(text, fontSize = if (small) 13.sp else 15.sp, fontWeight = FontWeight.SemiBold) }
+    if (small) {
+        // Small "Leave" in the game bar: a navy pill, same look as the round switches next to it.
+        Button(
+            onClick = onClick, shape = RoundedCornerShape(50),
+            colors = ButtonDefaults.buttonColors(containerColor = Navy, contentColor = Color.White),
+            contentPadding = PaddingValues(horizontal = 14.dp),
+            modifier = modifier.height(38.dp),
+        ) { Text(text, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
+    } else {
+        // "Leave room": white with a navy outline, so it stays below the main button.
+        OutlinedButton(
+            onClick = onClick, shape = ButtonShape,
+            border = BorderStroke(2.dp, Navy),
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = Navy),
+            contentPadding = PaddingValues(horizontal = 20.dp),
+            modifier = modifier.height(44.dp),
+        ) { Text(text, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
+    }
 }
 
 // Two round switches with our own icons (res/drawable/ic_music_* and ic_sound_*):
