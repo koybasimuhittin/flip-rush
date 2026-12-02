@@ -1,5 +1,9 @@
 package edu.boun.cmpe436.memory
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.unit.Dp
 import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -31,7 +35,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -82,7 +85,7 @@ private fun HomeScreen(game: Game) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { SoundToggle(game) }
         Logo()
         Text("Flip Rush", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = Navy)
         Text("No turns. Everyone flips at once.", color = Color.DarkGray, textAlign = TextAlign.Center)
@@ -101,10 +104,7 @@ private fun HomeScreen(game: Game) {
         }
 
         Section("NEW GAME") {
-            Button(
-                onClick = { game.createRoom() }, enabled = !game.busy,
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-            ) { Text("Create a room", fontSize = 17.sp) }
+            NavyButton("Create a room", { game.createRoom() }, Modifier.fillMaxWidth(), enabled = !game.busy)
         }
 
         Section("JOIN A FRIEND") {
@@ -122,11 +122,7 @@ private fun HomeScreen(game: Game) {
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
                 modifier = Modifier.width(220.dp),
             )
-            Button(
-                onClick = { game.joinRoom() }, enabled = !game.busy,
-                colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Navy),
-                modifier = Modifier.width(130.dp).height(42.dp),
-            ) { Text("Join", fontSize = 16.sp, fontWeight = FontWeight.Bold) }
+            GoldButton("Join", { game.joinRoom() }, Modifier.width(130.dp), enabled = !game.busy, height = 42.dp)
         }
 
         if (game.busy) Text("Connecting…", color = Navy)
@@ -180,7 +176,7 @@ private fun LobbyScreen(game: Game) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Spacer(Modifier.height(24.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { SoundToggle(game) }
         Text("Room code", color = Color.Gray)
         Text(game.roomCode, fontSize = 56.sp, fontWeight = FontWeight.Bold, letterSpacing = 8.sp, color = Navy)
         Text("Share this code with your friends", color = Color.Gray)
@@ -201,13 +197,11 @@ private fun LobbyScreen(game: Game) {
 
         if (game.status.isNotEmpty()) Text(game.status, color = Danger)
         if (game.isHost) {
-            Button(onClick = { game.start() }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
-                Text("Start match", fontSize = 18.sp)
-            }
+            GoldButton("Start match", { game.start() }, Modifier.fillMaxWidth(), height = 56.dp)
         } else {
             Text("Waiting for the host to start…", color = Navy)
         }
-        TextButton(onClick = { game.leave() }) { Text("Leave room") }
+        QuietButton("Leave room", { game.leave() })
     }
 }
 
@@ -232,8 +226,11 @@ private fun GameScreen(game: Game) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("⏱ ${game.timeLeft}s", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Navy)
             Spacer(Modifier.weight(1f))
-            Text("Room ${game.roomCode}", color = Color.Gray)
-            TextButton(onClick = { game.leave() }) { Text("Leave") }
+            Text(game.roomCode, color = Color.Gray, fontSize = 13.sp, letterSpacing = 2.sp)
+            Spacer(Modifier.width(8.dp))
+            SoundToggle(game)
+            Spacer(Modifier.width(6.dp))
+            QuietButton("Leave", { game.leave() }, small = true)
         }
         Scoreboard(game)
 
@@ -345,9 +342,59 @@ private fun ResultScreen(game: Game) {
             }
         }
         Spacer(Modifier.weight(1f))
-        Button(onClick = { game.backToLobby() }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
-            Text("Back to lobby", fontSize = 18.sp)
-        }
-        TextButton(onClick = { game.leave() }) { Text("Leave room") }
+        NavyButton("Back to lobby", { game.backToLobby() }, Modifier.fillMaxWidth(), height = 56.dp)
+        QuietButton("Leave room", { game.leave() })
     }
+}
+
+// ---------------------------------------------------------------- buttons
+// All buttons use the app palette: navy (main action), gold (join / start),
+// and a quiet navy outline for leaving and small toggles.
+
+private val ButtonShape = RoundedCornerShape(14.dp)
+
+@Composable
+private fun NavyButton(
+    text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
+    enabled: Boolean = true, height: Dp = 52.dp,
+) {
+    Button(
+        onClick = onClick, enabled = enabled, shape = ButtonShape,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Navy, contentColor = Color.White,
+            disabledContainerColor = Navy.copy(alpha = 0.4f), disabledContentColor = Color.White,
+        ),
+        modifier = modifier.height(height),
+    ) { Text(text, fontSize = 17.sp, fontWeight = FontWeight.Bold) }
+}
+
+@Composable
+private fun GoldButton(
+    text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
+    enabled: Boolean = true, height: Dp = 52.dp,
+) {
+    Button(
+        onClick = onClick, enabled = enabled, shape = ButtonShape,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Gold, contentColor = Navy,
+            disabledContainerColor = Gold.copy(alpha = 0.4f), disabledContentColor = Navy,
+        ),
+        modifier = modifier.height(height),
+    ) { Text(text, fontSize = 17.sp, fontWeight = FontWeight.Bold) }
+}
+
+@Composable
+private fun QuietButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, small: Boolean = false) {
+    OutlinedButton(
+        onClick = onClick, shape = ButtonShape,
+        border = BorderStroke(1.5.dp, Navy.copy(alpha = 0.45f)),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = Navy),
+        contentPadding = PaddingValues(horizontal = if (small) 10.dp else 20.dp),
+        modifier = modifier.height(if (small) 34.dp else 44.dp),
+    ) { Text(text, fontSize = if (small) 13.sp else 15.sp, fontWeight = FontWeight.SemiBold) }
+}
+
+@Composable
+private fun SoundToggle(game: Game) {
+    QuietButton(if (game.sounds.on) "🔊" else "🔇", { game.sounds.toggle() }, small = true)
 }

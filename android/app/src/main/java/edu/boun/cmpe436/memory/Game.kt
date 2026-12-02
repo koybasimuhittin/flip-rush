@@ -25,7 +25,7 @@ data class CardView(
 // All state shown on screen. The phone never decides anything itself: it
 // sends commands and applies the events the server sends back, in order.
 // Every change happens on the UI thread (server lines are posted to it).
-class Game(private val prefs: SharedPreferences) {
+class Game(private val prefs: SharedPreferences, val sounds: Sounds) {
     private val ui = Handler(Looper.getMainLooper())
     private var conn: Connection? = null
 
@@ -151,10 +151,12 @@ class Game(private val prefs: SharedPreferences) {
                 peekUntil = 0
                 status = "Go! Find pairs before the others do."
                 screen = Screen.GAME
+                sounds.play(Sfx.START)
             }
             "REVEAL" -> {
                 val i = w[2].toInt()
                 cards[i] = cards[i].copy(symbol = w[3], holder = w[4].toInt())
+                sounds.play(Sfx.FLIP, if (w[4].toInt() == myId) 1f else 0.4f)
             }
             "HIDE" -> for (k in 2 until w.size) {
                 val i = w[k].toInt()
@@ -168,17 +170,23 @@ class Game(private val prefs: SharedPreferences) {
                 cards[b] = cards[b].copy(holder = 0, collectedBy = who)
                 val power = Symbols.powerName(cards[a].symbol)
                 status = if (power != null) "${nameOf(who)} used $power!" else "${nameOf(who)} found a pair"
+                sounds.play(Sfx.MATCH, if (who == myId) 1f else 0.5f)
             }
             "LOCK" -> if (w[2].toInt() == myId) {
                 lockedUntil = SystemClock.uptimeMillis() + w[3].toLong()
                 status = "Wrong pair! Wait a moment."
+                sounds.play(Sfx.WRONG)
             }
             "FREEZE" -> {
                 val who = w[2].toInt()
                 if (who == myId) frozenUntil = SystemClock.uptimeMillis() + w[3].toLong()
                 status = if (who == myId) "You are frozen!" else "${nameOf(who)} is frozen"
+                sounds.play(Sfx.FREEZE)
             }
-            "STEAL" -> status = "${nameOf(w[3].toInt())} stole a pair from ${nameOf(w[2].toInt())}"
+            "STEAL" -> {
+                status = "${nameOf(w[3].toInt())} stole a pair from ${nameOf(w[2].toInt())}"
+                sounds.play(Sfx.STEAL)
+            }
             "PEEK" -> {
                 val map = HashMap<Int, String>()
                 for (item in w.getOrElse(2) { "" }.split(",")) {
@@ -188,6 +196,7 @@ class Game(private val prefs: SharedPreferences) {
                 peek = map
                 peekUntil = SystemClock.uptimeMillis() + w[1].toLong()
                 status = "Peek! Remember fast."
+                sounds.play(Sfx.PEEK)
             }
             "SCORE" -> {
                 val scores = HashMap<Int, Int>()
@@ -201,9 +210,10 @@ class Game(private val prefs: SharedPreferences) {
             "END" -> {
                 players = parsePlayers(w.getOrElse(1) { "" })
                 screen = Screen.RESULT
+                sounds.play(Sfx.END)
             }
             "REJECT" -> status = when (w[2]) {
-                "TAKEN" -> "Too late, someone else has that card"
+                "TAKEN" -> { sounds.play(Sfx.TAKEN); "Too late, someone else has that card" }
                 "LOCKED" -> "Locked after a wrong pair"
                 "FROZEN" -> "You are frozen"
                 "BUSY" -> "You already have two cards open"
