@@ -1,4 +1,4 @@
-# Turnless Memory
+# Flip Rush
 
 A multiplayer memory game without turns: everyone flips cards on the same grid at the same time.
 Android client (Kotlin, Jetpack Compose) + multithreaded Java server.

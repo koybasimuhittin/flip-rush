@@ -25,9 +25,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -56,6 +56,7 @@ private val Navy = Color(0xFF2B3A67)
 private val Gold = Color(0xFFF2B84B)
 private val Paper = Color(0xFFF6F1E7)
 private val Danger = Color(0xFFC62828)
+private val Green = Color(0xFF29A36A)
 
 @Composable
 fun App(game: Game) {
@@ -84,7 +85,7 @@ private fun HomeScreen(game: Game) {
     ) {
         Spacer(Modifier.height(8.dp))
         Logo()
-        Text("Turnless Memory", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = Navy)
+        Text("Flip Rush", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = Navy)
         Text("No turns. Everyone flips at once.", color = Color.DarkGray, textAlign = TextAlign.Center)
 
         Section("YOU") {
@@ -122,8 +123,9 @@ private fun HomeScreen(game: Game) {
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
                 modifier = Modifier.width(220.dp),
             )
-            OutlinedButton(
+            Button(
                 onClick = { game.joinRoom() }, enabled = !game.busy,
+                colors = ButtonDefaults.buttonColors(containerColor = Green),
                 modifier = Modifier.width(220.dp).height(52.dp),
             ) { Text("Join", fontSize = 17.sp) }
         }

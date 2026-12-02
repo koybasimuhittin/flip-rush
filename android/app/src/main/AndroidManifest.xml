@@ -6,9 +6,9 @@
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
-        android:label="Turnless Memory"
+        android:label="Flip Rush"
         android:roundIcon="@mipmap/ic_launcher"
-        android:theme="@style/Theme.TurnlessMemory">
+        android:theme="@style/Theme.FlipRush">
         <!-- Portrait only and no restart on rotation, so the game state and
              the network connection stay in the one activity. -->
         <activity

@@ -20,7 +20,7 @@ public class GameServer {
         Lobby lobby = new Lobby();
         ServerSocket server = new ServerSocket(Config.PORT);
 
-        System.out.println("Turnless Memory server on port " + Config.PORT);
+        System.out.println("Flip Rush server on port " + Config.PORT);
         for (String ip : localAddresses())
             System.out.println("  phones can connect to " + ip);
         if (Config.UNSAFE)

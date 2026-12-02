@@ -1,4 +1,4 @@
-# Proje Planı: Turnless Memory (çok oyunculu, sırasız hafıza oyunu)
+# Proje Planı: Flip Rush (çok oyunculu, sırasız hafıza oyunu)
 
 CMPE436 dönem projesi. Android istemci + çok thread'li Java sunucu.
 Amaç: basit kalmak, her parçayı derste gördüğümüz bir kavrama bağlamak, sunumda savunabilmek.
