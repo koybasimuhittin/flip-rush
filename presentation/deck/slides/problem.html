@@ -1,0 +1,24 @@
+<section id="problem" class="dark">
+<div class="head">
+<p class="eyebrow">THE CORE PROBLEM</p>
+<h2>Two phones tap card 7 in the same millisecond. Who gets it?</h2>
+</div>
+<div class="row" style="align-items:center; gap:28px; margin-top:24px">
+<div class="col" style="width:360px">
+<div class="card-dark in" style="--i:1"><h3>Phone A</h3><p class="body">sends FLIP 7</p></div>
+<div class="card-dark in" style="--i:1"><h3>Phone B</h3><p class="body">sends FLIP 7</p></div>
+</div>
+<x-connector style="width:110px; color:#F2B84B; border-width:4px"></x-connector>
+<div class="card-gold in" style="--i:2; width:420px">
+<h3>Room lock</h3>
+<p class="body">one flip() runs at a time: check the card, then take it</p>
+</div>
+<x-connector style="width:110px; color:#F2B84B; border-width:4px"></x-connector>
+<div class="col grow">
+<div class="card-dark in" style="--i:3"><h3>A: REVEAL 7</h3><p class="body">first to the server, the card is A’s</p></div>
+<div class="card-dark in" style="--i:3"><h3>B: REJECT 7 TAKEN</h3><p class="body">B’s phone says “Too late”</p></div>
+</div>
+</div>
+<p class="in" style="--i:4">Exactly one winner, every time, and no pair ever collected twice.</p>
+<aside>This is the race at the heart of the game. Two requests for the same card arrive at the server at almost the same time. Only one may get it. The server runs flips one at a time under the room's lock: the first finds the card free and takes it; the second finds it taken and is rejected. The rest of the talk shows how this is built and how it was tested.</aside>
+</section>

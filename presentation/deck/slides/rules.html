@@ -1,0 +1,15 @@
+<section id="rules">
+<div class="head">
+<p class="eyebrow">PROJECT DESCRIPTION</p>
+<h2>How a match works</h2>
+</div>
+<div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:28px">
+<div class="card in" style="--i:1"><p class="num">01</p><p class="body">2–4 players join a room with a 4-letter code. The host starts the match.</p></div>
+<div class="card in" style="--i:2"><p class="num">02</p><p class="body">No turns: everyone taps the same grid of 24 cards (12 pairs) at once.</p></div>
+<div class="card in" style="--i:3"><p class="num">03</p><p class="body">Every open card is shown to all players, framed in the opener’s color.</p></div>
+<div class="card in" style="--i:4"><p class="num">04</p><p class="body">Two matching cards: +1 point, and the pair leaves the grid.</p></div>
+<div class="card in" style="--i:5"><p class="num">05</p><p class="body">Wrong pair: visible to all for 1 s, then the player is locked for 1.5 s.</p></div>
+<div class="card in" style="--i:6"><p class="num">06</p><p class="body">A lone open card flips back after 3 s. The match ends at 90 s or when all pairs are found.</p></div>
+</div>
+<aside>The rules are short. The interesting ones for concurrency are two and three: everyone plays at once, and every flip is public for a moment. That creates the tension: you saw where the moon card is, but so did everyone else. The lone-card timeout stops a player from holding a card hostage.</aside>
+</section>

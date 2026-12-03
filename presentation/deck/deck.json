@@ -1,0 +1,25 @@
+{
+  "v": 5,
+  "createdOnFiles": { "v": 1, "at": "2026-12-03T03:10:00Z" },
+  "lists": "css",
+  "format": { "v": 1, "shared": ["project/deck.css"] },
+  "title": "Flip Rush – CMPE436 Project",
+  "cover": "cover",
+  "order": ["cover", "why", "problem", "contribution", "concepts", "rules", "powers", "screens", "architecture", "flip", "outbox", "deadlock", "ordering", "setup", "e2", "e1", "e4", "e5", "demo", "conclusions"],
+  "sections": {
+    "intro": { "description": "Title of the project.", "start": "cover" },
+    "motivation": { "description": "Why a turnless memory game is a concurrency problem.", "start": "why" },
+    "contribution": { "description": "What is new and how it maps to the lectures.", "start": "contribution" },
+    "description": { "description": "Rules, power-ups and screens of the game.", "start": "rules" },
+    "code": { "description": "Server architecture, the critical section, the Outbox, lock order and event order.", "start": "architecture" },
+    "results": { "description": "Experiments E1–E5 with bots.", "start": "setup" },
+    "demo": { "description": "Live demo with phones on a hotspot.", "start": "demo" },
+    "conclusions": { "description": "Lessons, limits and next steps.", "start": "conclusions" }
+  },
+  "faces": {
+    "space-grotesk": { "family": "Space Grotesk", "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" },
+    "inter": { "family": "Inter", "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" },
+    "jetbrains-mono": { "family": "JetBrains Mono", "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" }
+  },
+  "designSystems": []
+}

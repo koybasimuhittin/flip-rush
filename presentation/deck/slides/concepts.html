@@ -1,0 +1,18 @@
+<section id="concepts">
+<div class="head">
+<p class="eyebrow">LECTURE CONCEPTS</p>
+<h2>Every part of the server maps to a lecture</h2>
+</div>
+<table style="font-size:27px">
+<tr><th style="width:36%">Concept</th><th style="width:16%">Lecture</th><th>Where in Flip Rush</th></tr>
+<tr><td>Critical section, atomic transaction</td><td>L2, L3</td><td>Room.flip: check and take the card under one lock</td></tr>
+<tr><td>Monitors (synchronized, wait/notifyAll)</td><td>L3</td><td>Room, Outbox, Lobby, and the bots’ Barrier</td></tr>
+<tr><td>Bounded buffer, producer/consumer</td><td>L3</td><td>Outbox: room produces, one writer thread per phone consumes</td></tr>
+<tr><td>Wait in a while loop, not an if</td><td>L3</td><td>Outbox.take, Barrier.await</td></tr>
+<tr><td>Deadlock prevention by lock order</td><td>L4</td><td>Locks always taken Lobby → Room → Outbox</td></tr>
+<tr><td>TCP sockets, a thread per client</td><td>L4-2</td><td>GameServer accept loop, ClientHandler, ClientWriter</td></tr>
+<tr><td>No global clock, sequencer, total order</td><td>L5-2, L6, L10</td><td>Arrival order decides ties; every event gets a sequence number</td></tr>
+</table>
+<p class="note">Server code uses only lecture tools: Thread, synchronized, wait/notifyAll. No java.util.concurrent.</p>
+<aside>The server deliberately uses only what the lectures used. Each line of this table is a place in the code; the code guide in the repository links each one. The rule was the same as in the homework: Thread, synchronized, wait and notify, nothing from java.util.concurrent.</aside>
+</section>

@@ -1,0 +1,19 @@
+<section id="ordering">
+<div class="head">
+<p class="eyebrow">SOURCE CODE · PROTOCOL</p>
+<h2>Every phone sees the same events in the same order</h2>
+</div>
+<div class="row" style="align-items:flex-start; gap:48px">
+<div class="col in" style="--i:1; width:700px; gap:16px">
+<p class="code-label">ONE TAP, AS TEXT LINES OVER TCP</p>
+<p class="code">→ FLIP 7<br>← REVEAL 12 7 C 2 <span class="dim">// seq 12, player 2</span><br>← LOCK 13 2 1500<br>← HIDE 14 7 3 <span class="dim">// wrong pair flips back</span><br>← TIME 41</p>
+<p class="note">The number after each event name is its sequence number. Playable by hand with nc.</p>
+</div>
+<div class="col grow">
+<div class="card in" style="--i:2; padding:32px"><h3>The room is the sequencer</h3><p class="body">Events are made under the room lock and numbered in one total order (L6, L10).</p></div>
+<div class="card in" style="--i:3; padding:32px"><h3>TCP keeps FIFO per phone</h3><p class="body">So every phone applies the events in that same order (L4-2).</p></div>
+<div class="card in" style="--i:4; padding:32px"><h3>The server is authoritative</h3><p class="body">Phones only apply events. Face-down symbols never leave the server, except PEEK.</p></div>
+</div>
+</div>
+<aside>How do four phones end up with the same grid? The room is the single point where events are created, under its lock, each with a sequence number: a central sequencer, like the centralized algorithms in Lectures 6 and 10. TCP keeps each connection in order, so every phone sees the same sequence. Phones never decide; they only apply events. That also means no cheating: the symbols of hidden cards stay on the server.</aside>
+</section>

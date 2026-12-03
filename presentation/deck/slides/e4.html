@@ -1,0 +1,16 @@
+<section id="e4" style="gap:36px">
+<div class="head">
+<p class="eyebrow">E4 · LATENCY AND THROUGHPUT</p>
+<h2>400 bots: a flip is answered in under 2 ms (p95)</h2>
+</div>
+<div class="row" style="align-items:flex-start; gap:32px">
+<img class="chart in" style="--i:1; width:800px; height:374px; object-fit:contain" src="/_blob/1f8ea14aba3599d933bab9383e4888ee" alt="Line chart: median response time 0.2 to 0.4 ms and p95 0.4 to 1.8 ms for 4, 40, 200 and 400 bots">
+<img class="chart in" style="--i:2; width:800px; height:374px; object-fit:contain" src="/_blob/370b454e143f6fbd490035b812fb8c78" alt="Bar chart: flips handled per second 21, 218, 902 and 1,908 for 4, 40, 200 and 400 bots">
+</div>
+<div class="row in" style="--i:3; gap:32px">
+<div class="card grow" style="padding:28px"><p class="body"><b>0</b> timeouts in all runs</p></div>
+<div class="card grow" style="padding:28px"><p class="body"><b>~1,900</b> flips per second at 400 bots</p></div>
+<div class="card grow" style="padding:28px"><p class="body">Rooms run in parallel: one lock per room, not one global lock</p></div>
+</div>
+<aside>The single room lock could be a bottleneck, so E4 scales from one room to a hundred rooms, four hundred bots. The median stays well under half a millisecond and the 95th percentile under two. Throughput grows linearly with the number of rooms, because rooms do not share a lock. These are in-process numbers: on real phones, Wi-Fi adds tens of milliseconds, far more than the server's share.</aside>
+</section>

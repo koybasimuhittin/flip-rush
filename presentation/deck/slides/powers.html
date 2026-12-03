@@ -1,0 +1,25 @@
+<section id="powers">
+<div class="head">
+<p class="eyebrow">PROJECT DESCRIPTION</p>
+<h2>Three power-up pairs</h2>
+</div>
+<div class="row" style="align-items:stretch">
+<div class="card grow in" style="--i:1">
+<x-icon name="Search" style="color:#2B3A67; width:64px; height:64px"></x-icon>
+<h3>PEEK</h3>
+<p class="body">For 1.5 s only this player sees every face-down card. The server sends the symbols to that one phone.</p>
+</div>
+<div class="card grow in" style="--i:2">
+<x-icon name="Lock" style="color:#2B3A67; width:64px; height:64px"></x-icon>
+<h3>FREEZE</h3>
+<p class="body">The rival with the highest score cannot flip for 3 s.</p>
+</div>
+<div class="card grow in" style="--i:3">
+<x-icon name="Key" style="color:#2B3A67; width:64px; height:64px"></x-icon>
+<h3>STEAL</h3>
+<p class="body">The rival with the highest score loses one point to this player.</p>
+</div>
+</div>
+<p class="lead in" style="--i:4">A power-up changes another player’s state, so it must run under the same room lock as the flip that triggered it.</p>
+<aside>Three of the twelve pairs are power-ups. Matching one gives a point plus an effect. PEEK is private information, sent to one phone only. FREEZE and STEAL act on another player. That matters for the design: if each player had a separate lock, a STEAL would need two locks and could deadlock. With one lock per room, it is just another step inside the same critical section.</aside>
+</section>

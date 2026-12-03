@@ -1,0 +1,29 @@
+<section id="architecture">
+<div class="head">
+<p class="eyebrow">SOURCE CODE</p>
+<h2>Architecture: one monitor per room</h2>
+</div>
+<!-- Phone 0,30,320,500  CH 440,30,360,130  Room 900,30,380,130  Ticker 1400,30,264,130  Writer 440,400,360,130  Outbox 900,400,380,130 -->
+<div style="position:relative; width:1664px; height:600px">
+<div class="box" style="left:0; top:30px; width:320px; height:500px"><p class="t">Phone</p><p class="s">Kotlin app</p><p class="s">sender thread</p><p class="s">reader thread</p></div>
+<div class="box" style="left:440px; top:30px; width:360px; height:130px"><p class="t">ClientHandler</p><p class="s">reads commands</p></div>
+<div class="box-key" style="left:900px; top:30px; width:380px; height:130px"><p class="t">Room</p><p class="s">one monitor per room</p></div>
+<div class="box" style="left:1400px; top:30px; width:264px; height:130px"><p class="t">RoomTicker</p><p class="s">every 100 ms</p></div>
+<div class="box" style="left:440px; top:400px; width:360px; height:130px"><p class="t">ClientWriter</p><p class="s">writes to the socket</p></div>
+<div class="box" style="left:900px; top:400px; width:380px; height:130px"><p class="t">Outbox</p><p class="s">buffer per phone</p></div>
+<x-connector x1="320" y1="95" x2="440" y2="95"></x-connector>
+<x-connector x1="800" y1="95" x2="900" y2="95"></x-connector>
+<x-connector x1="1400" y1="95" x2="1280" y2="95"></x-connector>
+<x-connector x1="1090" y1="160" x2="1090" y2="400"></x-connector>
+<x-connector x1="900" y1="465" x2="800" y2="465"></x-connector>
+<x-connector x1="440" y1="465" x2="320" y2="465"></x-connector>
+<p class="lbl" style="left:330px; top:44px; width:110px">FLIP 7</p>
+<p class="lbl" style="left:806px; top:44px; width:94px">flip()</p>
+<p class="lbl" style="left:1290px; top:44px; width:110px">tick()</p>
+<p class="lbl" style="left:1106px; top:262px; width:240px">events (seq)</p>
+<p class="lbl" style="left:806px; top:414px; width:94px">take()</p>
+<p class="lbl" style="left:326px; top:414px; width:114px">REVEAL 7</p>
+<p style="position:absolute; left:0; top:560px; width:1664px; font-size:26px; color:#6B7185">Threads: one ClientHandler and one ClientWriter per phone, one RoomTicker per room, plus main (accept loop).</p>
+</div>
+<aside>Follow one tap. The phone's sender thread sends FLIP 7. On the server, that phone's ClientHandler thread reads it and calls room.flip. The Room is a monitor: all game state changes inside synchronized methods. The room never writes to a socket; it puts each event into every player's Outbox. Each phone has its own ClientWriter thread that takes from its Outbox and writes. A RoomTicker thread per room drives the timers: wrong pairs flip back, the clock runs out.</aside>
+</section>

@@ -1,0 +1,27 @@
+<section id="deadlock">
+<div class="head">
+<p class="eyebrow">SOURCE CODE · LOCK ORDER</p>
+<h2>No deadlock: locks are always taken in one order</h2>
+</div>
+<div class="row" style="align-items:flex-start; gap:56px">
+<div class="col" style="width:760px; gap:32px">
+<div class="row in" style="--i:1; align-items:center; gap:20px">
+<p class="card" style="padding:24px 28px; font-size:32px; font-weight:700; color:#2B3A67">Lobby</p>
+<x-connector style="width:72px; border-width:4px"></x-connector>
+<p class="card" style="padding:24px 28px; font-size:32px; font-weight:700; color:#2B3A67">Room</p>
+<x-connector style="width:72px; border-width:4px"></x-connector>
+<p class="card" style="padding:24px 28px; font-size:32px; font-weight:700; color:#2B3A67">Outbox</p>
+</div>
+<p class="in" style="--i:2">A thread may take a lock to the right while it holds one on the left, never the other way round.</p>
+<p class="in" style="--i:3">Example: leaving a room first calls room.leave(), releases the Room lock, then calls lobby.removeIfEmpty().</p>
+</div>
+<table class="in" style="--i:4; font-size:26px">
+<tr><th style="width:48%">Deadlock condition (L4)</th><th>In Flip Rush</th></tr>
+<tr><td>Mutual exclusion</td><td>yes: synchronized</td></tr>
+<tr><td>Hold and wait</td><td>yes: Lobby, then Room</td></tr>
+<tr><td>No preemption</td><td>yes: Java monitors</td></tr>
+<tr><td>Circular wait</td><td><b>impossible: one fixed order</b></td></tr>
+</table>
+</div>
+<aside>Deadlock needs all four Coffman conditions from Lecture 4. Three of them hold, as they do for any Java monitor. The fourth, circular wait, cannot happen: every thread takes locks in the same order, Lobby, then Room, then Outbox, and never backwards. The one place that touches both Lobby and Room on the way out does it in two steps: leave the room first, then ask the lobby. And since Outbox.put never waits, holding the room lock never means waiting for a phone.</aside>
+</section>

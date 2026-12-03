@@ -1,0 +1,93 @@
+/* Flip Rush deck: the app's palette (navy, gold, paper) */
+:root {
+  --navy: #2B3A67;
+  --navy-deep: #1F2A4D;
+  --gold: #F2B84B;
+  --paper: #F6F1E7;
+  --card: #FFFDF8;
+  --line: #E3DCCB;
+  --ink: #1F2433;
+  --soft: #4A5268;
+  --muted: #6B7185;
+  --coral: #B4471F;
+  --code-bg: #1F2740;
+  --code-ink: #E8ECF6;
+}
+
+section {
+  padding: 128px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Inter', Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  box-sizing: border-box;
+}
+
+h1, h2, h3 { font-family: 'Space Grotesk', Arial, sans-serif; color: var(--navy); }
+h1 { font-size: 168px; font-weight: 700; line-height: 1; }
+h2 { font-size: 64px; font-weight: 700; line-height: 1.1; }
+h3 { font-size: 40px; font-weight: 600; line-height: 1.15; }
+p { font-size: 30px; line-height: 1.4; color: var(--soft); }
+li { font-size: 30px; line-height: 1.4; color: var(--soft); }
+
+.head { display: flex; flex-direction: column; gap: 16px; }
+.eyebrow { font-size: 24px; font-weight: 600; letter-spacing: 3px; color: var(--coral); }
+.lead { font-size: 32px; color: var(--soft); }
+
+/* dark slides */
+.dark { background: var(--navy); }
+.dark h1, .dark h2, .dark h3 { color: var(--paper); }
+.dark p, .dark li { color: #D5DBEA; }
+.dark .eyebrow { color: var(--gold); }
+
+/* layout */
+.row { display: flex; gap: 32px; }
+.col { display: flex; flex-direction: column; gap: 24px; }
+.grow { flex: 1; }
+
+/* cards */
+.card { background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 40px; display: flex; flex-direction: column; gap: 16px; }
+.card .num { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 28px; font-weight: 700; color: var(--coral); }
+.card .body { font-size: 28px; color: var(--soft); }
+.card-dark { background: var(--navy-deep); border-radius: 20px; padding: 40px; display: flex; flex-direction: column; gap: 16px; }
+.card-dark .body { font-size: 28px; color: #D5DBEA; }
+.card-gold { background: var(--gold); border-radius: 20px; padding: 40px; display: flex; flex-direction: column; gap: 16px; }
+.card-gold h3 { color: var(--navy-deep); }
+.card-gold .body { font-size: 28px; color: var(--navy-deep); }
+
+/* code blocks */
+.code { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 25px; line-height: 1.5; color: var(--code-ink); background: var(--code-bg); border-radius: 16px; padding: 32px 36px; }
+.code-label { font-size: 24px; font-weight: 600; letter-spacing: 2px; color: var(--muted); }
+.ok { color: #7EE2A8; }
+.bad { color: #FF9C7A; }
+.dim { color: #8C96B3; }
+
+/* charts and screenshots */
+.chart { background: #FFFFFF; border: 2px solid var(--line); border-radius: 20px; padding: 24px; }
+.shot { border-radius: 28px; border: 6px solid var(--navy-deep); object-fit: contain; background: var(--navy-deep); }
+.caption { font-size: 24px; color: var(--muted); }
+.note { font-size: 26px; color: var(--muted); }
+
+/* tables */
+table { font-size: 26px; color: var(--ink); width: 100%; }
+
+/* diagram boxes */
+.box { position: absolute; box-sizing: border-box; background: var(--card); border: 3px solid var(--navy); border-radius: 16px; padding: 18px 22px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.box-key { position: absolute; box-sizing: border-box; background: var(--navy); border-radius: 16px; padding: 18px 22px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.box .t, .box-key .t { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 30px; font-weight: 700; color: var(--navy); }
+.box-key .t { color: var(--paper); }
+.box .s { font-size: 24px; color: var(--soft); }
+.box-key .s { font-size: 24px; color: #D5DBEA; }
+.lbl { position: absolute; font-size: 24px; color: var(--coral); font-weight: 600; }
+x-connector { color: var(--navy); border-width: 3px; }
+
+/* logo cards */
+.logo { display: flex; gap: 18px; align-items: center; }
+.lc { width: 92px; height: 120px; border-radius: 14px; display: flex; align-items: center; justify-content: center; }
+.lc p { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 52px; font-weight: 700; line-height: 1; }
+
+/* gentle arrival */
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+.in { animation: rise 520ms cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 110ms); }
