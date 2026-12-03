@@ -7,13 +7,14 @@
 <div class="col grow in" style="--i:1; gap:16px">
 <p class="code-label">FLIP RUSH</p>
 <p class="code">public void flip(Player p, int idx) {<br>&#160;&#160;synchronized (this) {<br>&#160;&#160;&#160;&#160;String why = checkFlip(p, idx, now);<br>&#160;&#160;&#160;&#160;if (why != null) {<br>&#160;&#160;&#160;&#160;&#160;&#160;reject(p, idx, why); <span class="dim">// TAKEN</span><br>&#160;&#160;&#160;&#160;&#160;&#160;return;<br>&#160;&#160;&#160;&#160;}<br>&#160;&#160;&#160;&#160;takeCard(p, idx, now); <span class="ok">// HIDDEN → HELD</span><br>&#160;&#160;}<br>}</p>
-<p class="body" style="font-size:28px">The second tap finds the card HELD and gets REJECT TAKEN.</p>
+<p class="body" style="font-size:28px">Second tap finds HELD → REJECT TAKEN.</p>
 </div>
 <div class="col grow in" style="--i:2; gap:16px">
 <p class="code-label">--unsafe, EXPERIMENTS ONLY</p>
 <p class="code">void flipUnsafe(Player p, int idx) {<br>&#160;&#160;synchronized (this) {<br>&#160;&#160;&#160;&#160;why = checkFlip(p, idx, now);<br>&#160;&#160;&#160;&#160;<span class="dim">// both taps see HIDDEN</span><br>&#160;&#160;}<br>&#160;&#160;<span class="bad">// another flip can run here</span><br>&#160;&#160;synchronized (this) {<br>&#160;&#160;&#160;&#160;takeCard(p, idx, now); <span class="bad">// both take it</span><br>&#160;&#160;}<br>}</p>
-<p class="body" style="font-size:28px">Same code split into two locks: each step is safe, the whole is not atomic.</p>
+<p class="body" style="font-size:28px">Two locks: the whole is not atomic.</p>
 </div>
 </div>
+<p class="say in" style="--i:3">One synchronized block: nothing can come between checking the card and taking it.</p>
 <aside>This is the most important code in the project. On the left, the real flip: the check and the action run in one synchronized block, so no other flip can come between them. On the right is a twin used only in experiments: the same two steps, but in two separate synchronized blocks. Each block is safe on its own, yet the whole is not atomic: a classic non-atomic transaction. The experiments compare the two.</aside>
 </section>

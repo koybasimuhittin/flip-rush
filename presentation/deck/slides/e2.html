@@ -4,7 +4,7 @@
 <h2>Same card, same moment: one winner</h2>
 </div>
 <div class="row" style="align-items:center; gap:40px">
-<img class="chart in" style="--i:1; width:1180px; height:508px; object-fit:contain" src="/_blob/98e5493832e7ecd644a9c024536ccc44" alt="Bar chart: safe server 0% broken rounds; unsafe with 0 ms window 5% broken (250 of 5,000); unsafe with 2 ms window 100% broken">
+<img class="chart in" style="--i:1; width:1068px; height:460px; object-fit:contain" src="/_blob/98e5493832e7ecd644a9c024536ccc44" alt="Bar chart: safe server 0% broken rounds; unsafe with 0 ms window 5% broken (250 of 5,000); unsafe with 2 ms window 100% broken">
 <div class="col grow in" style="--i:2">
 <p class="big" style="font-size:96px; font-family:'Space Grotesk', Arial, sans-serif; font-weight:700; color:#2B3A67; line-height:1">0%</p>
 <p class="body">broken rounds with the lock</p>
@@ -12,6 +12,7 @@
 <p class="body">without it, even with no added delay</p>
 </div>
 </div>
+<p class="note">How: a barrier releases 4 bots onto the same card at once; 1,000 fresh matches × 5 runs per mode.</p>
 <p class="say">The lock is not a formality: without it, one round in twenty breaks even with no added delay.</p>
 <aside>This is the key result. Four bots are released by a barrier at the same moment and tap the same card, five thousand times. With the real code there is always exactly one winner. With the unsafe twin, even with no extra delay, one round in twenty has two or three winners. Widen the gap by two milliseconds and every single round breaks. The lock is not a formality.</aside>
 </section>

@@ -8,6 +8,12 @@
 <div class="card grow in" style="--i:2"><h3>Unsafe twin</h3><p class="body">The same server with check and take in two locks, to show the race.</p></div>
 <div class="card grow in" style="--i:3"><h3>One laptop</h3><p class="body">Server and bots run together. The whole suite takes about 5 minutes.</p></div>
 </div>
-<p class="lead in" style="--i:4">E1 correctness · E2 same card, same moment · E4 speed · E5 frozen phone</p>
+<table class="in" style="--i:4; font-size:24px">
+<tr><th style="width:8%">#</th><th style="width:54%">What we do</th><th>What it shows</th></tr>
+<tr><td>E1</td><td>1–50 rooms of 4 bots play for 5 s; the server checks itself after every match</td><td>No pair collected twice, all phones agree</td></tr>
+<tr><td>E2</td><td>A barrier releases 4 bots onto the same card, 5,000 rounds</td><td>Exactly one winner per round</td></tr>
+<tr><td>E4</td><td>4 to 400 bots; time from FLIP to the server’s answer</td><td>Speed under load</td></tr>
+<tr><td>E5</td><td>One phone stops reading while 3 keep playing</td><td>The Outbox keeps the room alive</td></tr>
+</table>
 <aside>Phones are not repeatable, so the experiments use bots: small Java clients that speak the same protocol and remember every card they see. Each correctness experiment also runs against the unsafe twin of the server. Everything runs on one laptop, so these numbers do not include Wi-Fi delay.</aside>
 </section>

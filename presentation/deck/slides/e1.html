@@ -4,13 +4,14 @@
 <h2>No pair is ever collected twice</h2>
 </div>
 <div class="row" style="align-items:center; gap:40px">
-<img class="chart in" style="--i:1; width:1100px; height:536px; object-fit:contain" src="/_blob/31f5da0f46452a248e22a8f5b57694b0" alt="Bar chart of cards collected twice per match: safe 0 for 1, 10 and 50 rooms; unsafe with 0 ms window 0; unsafe with 1 ms window 0.40, 0.12 and 0.27">
+<img class="chart in" style="--i:1; width:1000px; height:488px; object-fit:contain" src="/_blob/31f5da0f46452a248e22a8f5b57694b0" alt="Bar chart of cards collected twice per match: safe 0 for 1, 10 and 50 rooms; unsafe with 0 ms window 0; unsafe with 1 ms window 0.40, 0.12 and 0.27">
 <div class="col grow in" style="--i:2">
-<div class="card" style="padding:28px"><h3>Safe</h3><p class="body">3,603 pairs, 0 doubles, 0 mismatched phones</p></div>
-<div class="card" style="padding:28px"><h3>Unsafe, 1 ms</h3><p class="body">76 cards collected twice in 305 matches</p></div>
-<div class="card" style="padding:28px"><h3>Unsafe, 0 ms</h3><p class="body">0 doubles: the race hides in normal play</p></div>
+<div class="card" style="padding:22px 28px; gap:8px"><h3>Safe</h3><p class="body">3,603 pairs, 0 doubles, 0 mismatched phones</p></div>
+<div class="card" style="padding:22px 28px; gap:8px"><h3>Unsafe, 1 ms</h3><p class="body">76 cards collected twice in 305 matches</p></div>
+<div class="card" style="padding:22px 28px; gap:8px"><h3>Unsafe, 0 ms</h3><p class="body">0 doubles: the race hides in normal play</p></div>
 </div>
 </div>
+<p class="note">How: 1, 10 and 50 rooms of 4 bots play for 5 s; after every match the server checks itself.</p>
 <p class="say in" style="--i:3">A broken program can look fine: with no added delay, the unsafe server never failed in normal play.</p>
 <aside>Here bots play real matches for five seconds, in one, ten and fifty rooms at once. After every match the server checks itself: no card collected twice, and scores add up to the pairs found. The safe server passed all 305 matches and every phone ended with the same grid. The unsafe twin with a 1 ms window collected 76 cards twice. The interesting row is the last one: with no added delay the race never appeared in normal play. That is exactly why races are dangerous: a broken program can look fine for a long time. E2 needed targeted contention to expose it.</aside>
 </section>

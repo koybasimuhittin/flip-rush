@@ -14,6 +14,7 @@
 </div>
 <p class="in" style="--i:2">A thread may take a lock to the right while it holds one on the left, never the other way round.</p>
 <p class="in" style="--i:3">Example: leaving a room first calls room.leave(), releases the Room lock, then calls lobby.removeIfEmpty().</p>
+<p class="say in" style="--i:4">Three conditions hold, but circular wait cannot form, so there is no deadlock.</p>
 </div>
 <table class="in" style="--i:4; font-size:26px">
 <tr><th style="width:48%">Deadlock condition</th><th>In Flip Rush</th></tr>
