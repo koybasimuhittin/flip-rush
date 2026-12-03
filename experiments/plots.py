@@ -105,7 +105,9 @@ def e1():
     ax.set_xticks(range(len(rooms)), [f"{r} room{'s' if r > 1 else ''}\n({4 * r} bots)" for r in rooms])
     ax.set_ylabel("cards collected twice\nper match (average)")
     ax.set_title("E1: is any pair ever collected twice?", loc="left")
-    ax.legend(loc="upper left")
+    top = max((agg[k][1] / agg[k][0]) for k in agg if agg[k][0]) or 1
+    ax.set_ylim(0, top * 1.45)
+    ax.legend(loc="upper center", ncol=3, fontsize=11)
     ax.grid(axis="x", visible=False)
     save(fig, "e1_double_collected.png")
 

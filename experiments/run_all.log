@@ -3,69 +3,71 @@ E2 safe rounds=1000 oneWinner=1000 multiWinner=0 noWinner=0 max=1
 E2 safe rounds=1000 oneWinner=1000 multiWinner=0 noWinner=0 max=1
 E2 safe rounds=1000 oneWinner=1000 multiWinner=0 noWinner=0 max=1
 E2 safe rounds=1000 oneWinner=1000 multiWinner=0 noWinner=0 max=1
-E2 unsafe0 rounds=1000 oneWinner=950 multiWinner=50 noWinner=0 max=3
-E2 unsafe0 rounds=1000 oneWinner=942 multiWinner=58 noWinner=0 max=3
-E2 unsafe0 rounds=1000 oneWinner=955 multiWinner=45 noWinner=0 max=3
-E2 unsafe0 rounds=1000 oneWinner=952 multiWinner=48 noWinner=0 max=2
-E2 unsafe0 rounds=1000 oneWinner=972 multiWinner=28 noWinner=0 max=3
+E2 unsafe0 rounds=1000 oneWinner=951 multiWinner=49 noWinner=0 max=3
+E2 unsafe0 rounds=1000 oneWinner=927 multiWinner=73 noWinner=0 max=3
+E2 unsafe0 rounds=1000 oneWinner=959 multiWinner=41 noWinner=0 max=3
+E2 unsafe0 rounds=1000 oneWinner=948 multiWinner=52 noWinner=0 max=3
+E2 unsafe0 rounds=1000 oneWinner=965 multiWinner=35 noWinner=0 max=3
 E2 unsafe2 rounds=1000 oneWinner=0 multiWinner=1000 noWinner=0 max=4
 E2 unsafe2 rounds=1000 oneWinner=0 multiWinner=1000 noWinner=0 max=4
 E2 unsafe2 rounds=1000 oneWinner=0 multiWinner=1000 noWinner=0 max=4
 E2 unsafe2 rounds=1000 oneWinner=0 multiWinner=1000 noWinner=0 max=4
-E2 unsafe2 rounds=1000 oneWinner=1 multiWinner=999 noWinner=0 max=4
-E4 rooms=1 flips=323 p50=0.47ms p95=1.27ms max=6.41ms
-E4 rooms=10 flips=1951 p50=0.23ms p95=0.84ms max=19.49ms
-E4 rooms=50 flips=8609 p50=0.21ms p95=0.70ms max=6.53ms
-E4 rooms=100 flips=18238 p50=0.42ms p95=1.94ms max=23.10ms
-E5 outbox flips=130 mean=0.81ms p95=1.14ms timeouts=0 slowDropped=false
-E5 direct flips=283 mean=0.56ms p95=0.89ms timeouts=0 slowDropped=false
-E5 outbox flips=294 mean=0.63ms p95=0.85ms timeouts=0 slowDropped=false
-E5 direct flips=73 mean=1.07ms p95=3.20ms timeouts=0 slowDropped=false
-E1 safe rooms=1 run=1 matches=1 pairs=12 doubles=0 viewMismatch=0 0.8s
-E1 safe rooms=1 run=2 matches=1 pairs=12 doubles=0 viewMismatch=0 1.6s
-E1 safe rooms=1 run=3 matches=1 pairs=12 doubles=0 viewMismatch=0 4.0s
-E1 safe rooms=1 run=4 matches=1 pairs=12 doubles=0 viewMismatch=0 0.9s
-E1 safe rooms=1 run=5 matches=1 pairs=12 doubles=0 viewMismatch=0 1.7s
-E1 safe rooms=10 run=1 matches=10 pairs=118 doubles=0 viewMismatch=0 5.0s
-E1 safe rooms=10 run=2 matches=10 pairs=120 doubles=0 viewMismatch=0 4.2s
-E1 safe rooms=10 run=3 matches=10 pairs=119 doubles=0 viewMismatch=0 5.0s
-E1 safe rooms=10 run=4 matches=10 pairs=117 doubles=0 viewMismatch=0 5.0s
-E1 safe rooms=10 run=5 matches=10 pairs=118 doubles=0 viewMismatch=0 5.0s
-E1 safe rooms=50 run=1 matches=50 pairs=588 doubles=0 viewMismatch=0 5.1s
-E1 safe rooms=50 run=2 matches=50 pairs=592 doubles=0 viewMismatch=0 5.1s
-E1 safe rooms=50 run=3 matches=50 pairs=593 doubles=0 viewMismatch=0 5.1s
-E1 safe rooms=50 run=4 matches=50 pairs=591 doubles=0 viewMismatch=0 5.1s
-E1 safe rooms=50 run=5 matches=50 pairs=588 doubles=0 viewMismatch=0 5.1s
-E1 unsafe0 rooms=1 run=1 matches=1 pairs=12 doubles=0 viewMismatch=0 4.7s
-E1 unsafe0 rooms=1 run=2 matches=1 pairs=12 doubles=0 viewMismatch=0 0.6s
-E1 unsafe0 rooms=1 run=3 matches=1 pairs=12 doubles=0 viewMismatch=0 3.0s
-E1 unsafe0 rooms=1 run=4 matches=1 pairs=12 doubles=0 viewMismatch=0 0.8s
-E1 unsafe0 rooms=1 run=5 matches=1 pairs=12 doubles=0 viewMismatch=0 1.8s
-E1 unsafe0 rooms=10 run=1 matches=10 pairs=118 doubles=0 viewMismatch=0 5.0s
-E1 unsafe0 rooms=10 run=2 matches=10 pairs=119 doubles=0 viewMismatch=0 5.0s
-E1 unsafe0 rooms=10 run=3 matches=10 pairs=120 doubles=0 viewMismatch=0 3.9s
-E1 unsafe0 rooms=10 run=4 matches=10 pairs=117 doubles=0 viewMismatch=0 6.7s
-E1 unsafe0 rooms=10 run=5 matches=10 pairs=120 doubles=0 viewMismatch=0 4.2s
-E1 unsafe0 rooms=50 run=1 matches=50 pairs=591 doubles=0 viewMismatch=0 5.1s
-E1 unsafe0 rooms=50 run=2 matches=50 pairs=589 doubles=0 viewMismatch=0 5.1s
-E1 unsafe0 rooms=50 run=3 matches=50 pairs=588 doubles=0 viewMismatch=0 5.1s
-E1 unsafe0 rooms=50 run=4 matches=50 pairs=594 doubles=0 viewMismatch=0 5.1s
-E1 unsafe0 rooms=50 run=5 matches=50 pairs=590 doubles=0 viewMismatch=0 5.1s
-E1 unsafe1 rooms=1 run=1 matches=1 pairs=12 doubles=0 viewMismatch=0 1.7s
-E1 unsafe1 rooms=1 run=2 matches=1 pairs=12 doubles=0 viewMismatch=0 1.7s
-E1 unsafe1 rooms=1 run=3 matches=1 pairs=12 doubles=0 viewMismatch=0 0.8s
-E1 unsafe1 rooms=1 run=4 matches=1 pairs=12 doubles=0 viewMismatch=0 2.9s
+E2 unsafe2 rounds=1000 oneWinner=0 multiWinner=1000 noWinner=0 max=4
+E4 rooms=1 flips=211 p50=0.40ms p95=1.09ms max=5.94ms
+E4 rooms=10 flips=2180 p50=0.20ms p95=0.38ms max=6.15ms
+E4 rooms=50 flips=9016 p50=0.20ms p95=0.86ms max=54.20ms
+E4 rooms=100 flips=19076 p50=0.44ms p95=1.76ms max=53.50ms
+E5 outbox flips=40188896 longestStall=0ms frozenDropped=true
+E5 direct flips=1323170 longestStall=4609ms frozenDropped=false
+E5 outbox flips=39907668 longestStall=0ms frozenDropped=true
+E5 direct flips=1284847 longestStall=4619ms frozenDropped=false
+E1 safe rooms=1 run=1 matches=1 pairs=11 doubles=0 viewMismatch=0 5.0s
+E1 safe rooms=1 run=2 matches=1 pairs=12 doubles=0 viewMismatch=0 0.9s
+E1 safe rooms=1 run=3 matches=1 pairs=12 doubles=0 viewMismatch=0 0.8s
+E1 safe rooms=1 run=4 matches=1 pairs=12 doubles=0 viewMismatch=0 0.8s
+E1 safe rooms=1 run=5 matches=1 pairs=12 doubles=0 viewMismatch=0 0.6s
+E1 safe rooms=10 run=1 matches=10 pairs=119 doubles=0 viewMismatch=0 5.0s
+E1 safe rooms=10 run=2 matches=10 pairs=118 doubles=0 viewMismatch=0 5.0s
+E1 safe rooms=10 run=3 matches=10 pairs=118 doubles=0 viewMismatch=0 5.0s
+E1 safe rooms=10 run=4 matches=10 pairs=119 doubles=0 viewMismatch=0 5.0s
+E1 safe rooms=10 run=5 matches=10 pairs=119 doubles=0 viewMismatch=0 5.0s
+E1 safe rooms=50 run=1 matches=50 pairs=592 doubles=0 viewMismatch=0 5.1s
+E1 safe rooms=50 run=2 matches=50 pairs=587 doubles=0 viewMismatch=0 5.1s
+E1 safe rooms=50 run=3 matches=50 pairs=586 doubles=0 viewMismatch=0 5.1s
+E1 safe rooms=50 run=4 matches=50 pairs=594 doubles=0 viewMismatch=0 5.1s
+E1 safe rooms=50 run=5 matches=50 pairs=592 doubles=0 viewMismatch=0 5.1s
+E1 unsafe0 rooms=1 run=1 matches=1 pairs=12 doubles=0 viewMismatch=0 0.8s
+E1 unsafe0 rooms=1 run=2 matches=1 pairs=12 doubles=0 viewMismatch=0 0.7s
+E1 unsafe0 rooms=1 run=3 matches=1 pairs=11 doubles=0 viewMismatch=0 5.0s
+E1 unsafe0 rooms=1 run=4 matches=1 pairs=12 doubles=0 viewMismatch=0 1.6s
+E1 unsafe0 rooms=1 run=5 matches=1 pairs=12 doubles=0 viewMismatch=0 1.0s
+E1 unsafe0 rooms=10 run=1 matches=10 pairs=116 doubles=0 viewMismatch=0 7.7s
+E1 unsafe0 rooms=10 run=2 matches=10 pairs=118 doubles=0 viewMismatch=0 5.0s
+E1 unsafe0 rooms=10 run=3 matches=10 pairs=118 doubles=0 viewMismatch=0 5.0s
+E1 unsafe0 rooms=10 run=4 matches=10 pairs=118 doubles=0 viewMismatch=0 5.0s
+E1 unsafe0 rooms=10 run=5 matches=10 pairs=120 doubles=0 viewMismatch=0 4.9s
+E1 unsafe0 rooms=50 run=1 matches=50 pairs=594 doubles=0 viewMismatch=0 5.1s
+E1 unsafe0 rooms=50 run=2 matches=50 pairs=583 doubles=0 viewMismatch=0 5.1s
+E1 unsafe0 rooms=50 run=3 matches=50 pairs=589 doubles=0 viewMismatch=0 5.1s
+E1 unsafe0 rooms=50 run=4 matches=50 pairs=584 doubles=0 viewMismatch=0 5.1s
+E1 unsafe0 rooms=50 run=5 matches=50 pairs=591 doubles=0 viewMismatch=0 5.1s
+E1 unsafe1 rooms=1 run=1 matches=1 pairs=12 doubles=0 viewMismatch=0 0.7s
+E1 unsafe1 rooms=1 run=2 matches=1 pairs=12 doubles=2 viewMismatch=0 1.1s
+E1 unsafe1 rooms=1 run=3 matches=1 pairs=12 doubles=0 viewMismatch=0 4.2s
+E1 unsafe1 rooms=1 run=4 matches=1 pairs=12 doubles=0 viewMismatch=0 2.6s
 E1 unsafe1 rooms=1 run=5 matches=1 pairs=12 doubles=0 viewMismatch=0 1.0s
-E1 unsafe1 rooms=10 run=1 matches=10 pairs=118 doubles=0 viewMismatch=0 5.0s
-E1 unsafe1 rooms=10 run=2 matches=10 pairs=119 doubles=0 viewMismatch=0 7.8s
-E1 unsafe1 rooms=10 run=3 matches=10 pairs=119 doubles=0 viewMismatch=0 5.0s
-E1 unsafe1 rooms=10 run=4 matches=10 pairs=120 doubles=4 viewMismatch=0 5.6s
-E1 unsafe1 rooms=10 run=5 matches=10 pairs=119 doubles=0 viewMismatch=0 5.0s
-E1 unsafe1 rooms=50 run=1 matches=50 pairs=597 doubles=8 viewMismatch=0 6.8s
-E1 unsafe1 rooms=50 run=2 matches=50 pairs=596 doubles=12 viewMismatch=0 6.8s
-E1 unsafe1 rooms=50 run=3 matches=50 pairs=598 doubles=5 viewMismatch=0 8.0s
-E1 unsafe1 rooms=50 run=4 matches=50 pairs=596 doubles=8 viewMismatch=0 6.2s
-E1 unsafe1 rooms=50 run=5 matches=50 pairs=599 doubles=17 viewMismatch=0 6.8s
+E1 unsafe1 rooms=10 run=1 matches=10 pairs=120 doubles=2 viewMismatch=0 5.7s
+E1 unsafe1 rooms=10 run=2 matches=10 pairs=120 doubles=3 viewMismatch=0 6.9s
+E1 unsafe1 rooms=10 run=3 matches=10 pairs=119 doubles=1 viewMismatch=0 6.7s
+E1 unsafe1 rooms=10 run=4 matches=10 pairs=120 doubles=0 viewMismatch=0 5.0s
+E1 unsafe1 rooms=10 run=5 matches=10 pairs=119 doubles=0 viewMismatch=0 6.8s
+E1 unsafe1 rooms=50 run=1 matches=50 pairs=597 doubles=13 viewMismatch=0 7.4s
+E1 unsafe1 rooms=50 run=2 matches=50 pairs=597 doubles=21 viewMismatch=0 5.9s
+E1 unsafe1 rooms=50 run=3 matches=50 pairs=599 doubles=9 viewMismatch=0 7.9s
+E1 unsafe1 rooms=50 run=4 matches=50 pairs=599 doubles=12 viewMismatch=0 8.0s
+E1 unsafe1 rooms=50 run=5 matches=50 pairs=599 doubles=13 viewMismatch=0 7.1s
 wrote e1_double_collected.png
 wrote e2_contention.png
+wrote e4_latency.png
+wrote e4_throughput.png
 wrote e5_slow_client.png
