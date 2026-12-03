@@ -5,7 +5,7 @@
   "format": { "v": 1, "shared": ["project/deck.css"] },
   "title": "Flip Rush – CMPE436 Project",
   "cover": "cover",
-  "order": ["cover", "problem", "rules", "screens", "architecture", "flip", "outbox", "deadlock", "ordering", "setup", "e2", "e1", "e4", "e5", "demo", "conclusions", "concepts", "design", "contribution"],
+  "order": ["cover", "problem", "rules", "screens", "architecture", "flip", "outbox", "deadlock", "ordering", "setup", "e2", "e1", "e4", "e5", "demo", "conclusions", "concepts", "design"],
   "sections": {
     "intro": { "description": "Title of the project.", "start": "cover" },
     "motivation": { "description": "Why a turnless memory game is a concurrency problem.", "start": "problem" },
