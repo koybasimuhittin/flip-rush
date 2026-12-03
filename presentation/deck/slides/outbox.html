@@ -1,7 +1,7 @@
-<section id="outbox" hidden>
+<section id="outbox">
 <div class="head">
 <p class="eyebrow">SOURCE CODE · Outbox.java</p>
-<h2>Outbox: a bounded buffer that never blocks the room</h2>
+<h2>Outbox: never block the room</h2>
 </div>
 <div class="row" style="align-items:flex-start">
 <p class="code in" style="--i:1; width:900px; box-sizing:border-box">public synchronized boolean put(String line) {<br>&#160;&#160;if (count == buffer.length) {<br>&#160;&#160;&#160;&#160;closed = true; notifyAll();<br>&#160;&#160;&#160;&#160;return false; <span class="bad">// too slow: drop the phone</span><br>&#160;&#160;}<br>&#160;&#160;buffer[inBuf] = line; <span class="dim">// … count++</span><br>&#160;&#160;if (count == 1) notifyAll();<br>&#160;&#160;return true; <span class="ok">// never waits</span><br>}<br><br>public synchronized String take() {<br>&#160;&#160;<span class="dim">// while, not if</span><br>&#160;&#160;while (count == 0 &amp;&amp; !closed)<br>&#160;&#160;&#160;&#160;Util.myWait(this);<br>&#160;&#160;<span class="dim">// … remove and return the oldest line</span><br>}</p>
