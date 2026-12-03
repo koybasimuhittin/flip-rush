@@ -13,13 +13,7 @@
 <p class="num">LIMITS</p>
 <p class="body">A tie goes to whoever reaches the server first.</p>
 <p class="body">One laptop, same network only.</p>
-</div>
-<div class="card grow in" style="--i:3">
-<p class="num">NEXT</p>
-<p class="body">Reconnect after a dropped connection.</p>
-<p class="body">Rooms spread over several servers.</p>
-</div>
-</div>
+</div></div>
 <p class="lead in" style="--i:4">Thank you. Questions?</p>
 <aside>To sum up: removing turns from a simple game created a real concurrency problem, and basic tools were enough to solve it: a monitor per room, a bounded buffer that never blocks, one lock order, and numbered events. The experiments back each claim, including the honest limit that a tie is decided by arrival at the server, since there is no global clock. Thank you.</aside>
 </section>
