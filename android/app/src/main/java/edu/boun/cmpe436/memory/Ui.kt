@@ -320,7 +320,7 @@ private fun CardTile(game: Game, index: Int, card: CardView, peekSymbol: String?
 // Ranking; same score = same place.
 private fun ResultScreen(game: Game) {
     BackHandler { game.leave() }
-    val ranking = game.players.sortedByDescending { it.score }
+    val ranking = game.results.sortedByDescending { it.score }
     Column(
         Modifier.fillMaxSize().padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -348,7 +348,7 @@ private fun ResultScreen(game: Game) {
                     else Text("$place", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Navy)
                 }
                 Spacer(Modifier.width(12.dp))
-                Box(Modifier.size(12.dp).background(Symbols.playerColor(game.colorIndexOf(p.id)), CircleShape))
+                Box(Modifier.size(12.dp).background(Symbols.playerColor(game.results.indexOf(p)), CircleShape))
                 Spacer(Modifier.width(8.dp))
                 Text(
                     if (p.id == game.myId) "${p.name} (you)" else p.name,

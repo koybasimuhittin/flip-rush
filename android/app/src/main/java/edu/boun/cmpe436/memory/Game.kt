@@ -37,6 +37,7 @@ class Game(private val prefs: SharedPreferences, val sounds: Sounds) {
     var roomCode by mutableStateOf("")
     var hostId by mutableIntStateOf(0)
     var players by mutableStateOf(listOf<PlayerInfo>())
+    var results by mutableStateOf(listOf<PlayerInfo>()) // final ranking; kept even if players leave later
 
     val cards = mutableStateListOf<CardView>()
     var timeLeft by mutableIntStateOf(0)
@@ -210,7 +211,8 @@ class Game(private val prefs: SharedPreferences, val sounds: Sounds) {
             }
             "TIME" -> timeLeft = w[1].toInt()
             "END" -> {
-                players = parsePlayers(w.getOrElse(1) { "" })
+                results = parsePlayers(w.getOrElse(1) { "" })
+                players = results
                 screen = Screen.RESULT
                 sounds.play(Sfx.END)
             }
