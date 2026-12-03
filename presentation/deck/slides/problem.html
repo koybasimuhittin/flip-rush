@@ -21,5 +21,5 @@
 </div>
 </div>
 <p class="in" style="--i:4">The server must pick exactly one winner, every time.</p>
-<aside>The classic memory game is turn-based, and turns are a lock in disguise: only one player touches the board at a time. Flip Rush removes the turns, so every tap from every phone is a concurrent request on the same grid. Two requests for the same card can arrive at almost the same moment. The server runs flips one at a time under the room's lock: the first finds the card free and takes it, the second finds it taken and is rejected.</aside>
+<aside>Turns work like a lock: only one player can play at a time. Without turns, two phones can tap the same card at the same moment, so the server must pick exactly one winner. Two requests for the same card can arrive at almost the same moment. The server runs flips one at a time under the room's lock: the first finds the card free and takes it, the second finds it taken and is rejected.</aside>
 </section>
