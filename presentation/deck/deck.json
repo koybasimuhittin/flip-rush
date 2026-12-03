@@ -5,11 +5,10 @@
   "format": { "v": 1, "shared": ["project/deck.css"] },
   "title": "Flip Rush – CMPE436 Project",
   "cover": "cover",
-  "order": ["cover", "problem", "contribution", "rules", "screens", "architecture", "flip", "outbox", "deadlock", "ordering", "setup", "e2", "e1", "e4", "e5", "demo", "conclusions", "concepts", "design"],
+  "order": ["cover", "problem", "rules", "screens", "architecture", "flip", "outbox", "deadlock", "ordering", "setup", "e2", "e1", "e4", "e5", "demo", "conclusions", "concepts", "design", "contribution"],
   "sections": {
     "intro": { "description": "Title of the project.", "start": "cover" },
     "motivation": { "description": "Why a turnless memory game is a concurrency problem.", "start": "problem" },
-    "contribution": { "description": "What is new in Flip Rush.", "start": "contribution" },
     "description": { "description": "Rules, power-ups and screens of the game.", "start": "rules" },
     "code": { "description": "Server architecture, the critical section, the Outbox, lock order and event order.", "start": "architecture" },
     "results": { "description": "Experiments with bots.", "start": "setup" },
