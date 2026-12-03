@@ -35,6 +35,8 @@ li { font-size: 30px; line-height: 1.4; color: var(--soft); }
 .head { display: flex; flex-direction: column; gap: 16px; }
 .eyebrow { font-size: 24px; font-weight: 600; letter-spacing: 3px; color: var(--coral); }
 .lead { font-size: 32px; color: var(--soft); }
+.say { font-size: 32px; font-weight: 600; line-height: 1.35; color: var(--navy); }
+.dark .say { color: var(--gold); }
 
 /* dark slides */
 .dark { background: var(--navy); }
