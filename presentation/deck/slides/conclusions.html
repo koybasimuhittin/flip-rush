@@ -7,22 +7,19 @@
 <div class="card grow in" style="--i:1">
 <p class="num">LEARNED</p>
 <p class="body">One lock per room keeps a real-time game correct and simple.</p>
-<p class="body">Measuring an unsafe twin makes a race visible: 5% to 100% broken rounds.</p>
-<p class="body">Never wait while holding a lock: the Outbox keeps a frozen phone from freezing the room.</p>
+<p class="body">Never wait while holding a lock.</p>
 </div>
 <div class="card grow in" style="--i:2">
 <p class="num">LIMITS</p>
-<p class="body">A tie goes to the request that reaches the server first; there is no global clock.</p>
-<p class="body">One server on one laptop, reachable on the same network only.</p>
-<p class="body">No reconnect after a dropped connection.</p>
+<p class="body">A tie goes to whoever reaches the server first.</p>
+<p class="body">One laptop, same network only.</p>
 </div>
 <div class="card grow in" style="--i:3">
 <p class="num">NEXT</p>
+<p class="body">Reconnect after a dropped connection.</p>
 <p class="body">Rooms spread over several servers.</p>
-<p class="body">Reconnect and spectators.</p>
-<p class="body">More power-ups and grid sizes.</p>
 </div>
 </div>
 <p class="lead in" style="--i:4">Thank you. Questions?</p>
-<aside>To sum up: removing turns from a simple game created a real concurrency problem, and the tools from this course were enough to solve it: a monitor per room, a bounded buffer that never blocks, one lock order, and a central sequencer. The experiments back each claim, including the honest limit that a tie is decided by arrival at the server. Thank you.</aside>
+<aside>To sum up: removing turns from a simple game created a real concurrency problem, and basic tools were enough to solve it: a monitor per room, a bounded buffer that never blocks, one lock order, and numbered events. The experiments back each claim, including the honest limit that a tie is decided by arrival at the server, since there is no global clock. Thank you.</aside>
 </section>

@@ -5,16 +5,17 @@
   "format": { "v": 1, "shared": ["project/deck.css"] },
   "title": "Flip Rush – CMPE436 Project",
   "cover": "cover",
-  "order": ["cover", "why", "problem", "contribution", "concepts", "rules", "powers", "screens", "architecture", "flip", "outbox", "deadlock", "ordering", "setup", "e2", "e1", "e4", "e5", "demo", "conclusions"],
+  "order": ["cover", "problem", "contribution", "rules", "screens", "architecture", "flip", "design", "setup", "e2", "e1", "e4", "e5", "demo", "conclusions", "concepts", "outbox", "deadlock", "ordering"],
   "sections": {
     "intro": { "description": "Title of the project.", "start": "cover" },
-    "motivation": { "description": "Why a turnless memory game is a concurrency problem.", "start": "why" },
-    "contribution": { "description": "What is new and which concurrency concepts it uses.", "start": "contribution" },
+    "motivation": { "description": "Why a turnless memory game is a concurrency problem.", "start": "problem" },
+    "contribution": { "description": "What is new in Flip Rush.", "start": "contribution" },
     "description": { "description": "Rules, power-ups and screens of the game.", "start": "rules" },
-    "code": { "description": "Server architecture, the critical section, the Outbox, lock order and event order.", "start": "architecture" },
-    "results": { "description": "Experiments E1–E5 with bots.", "start": "setup" },
+    "code": { "description": "Server architecture, the critical section and two design rules.", "start": "architecture" },
+    "results": { "description": "Experiments with bots.", "start": "setup" },
     "demo": { "description": "Live demo with phones on a hotspot.", "start": "demo" },
-    "conclusions": { "description": "Lessons, limits and next steps.", "start": "conclusions" }
+    "conclusions": { "description": "Lessons, limits and next steps.", "start": "conclusions" },
+    "backup": { "description": "Hidden backup slides for questions.", "start": "concepts" }
   },
   "faces": {
     "space-grotesk": { "family": "Space Grotesk", "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" },

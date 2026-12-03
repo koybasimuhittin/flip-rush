@@ -1,0 +1,20 @@
+<section id="design">
+<div class="head">
+<p class="eyebrow">SOURCE CODE</p>
+<h2>Two rules keep the server safe</h2>
+</div>
+<div class="row" style="align-items:stretch">
+<div class="card grow in" style="--i:1">
+<p class="num">RULE 1</p>
+<h3>Never wait while holding a lock</h3>
+<p class="body">The room drops each event into the phone’s Outbox and moves on. A writer thread per phone does the sending. A frozen phone is dropped, not waited for.</p>
+</div>
+<div class="card grow in" style="--i:2">
+<p class="num">RULE 2</p>
+<h3>Always lock in one order</h3>
+<p class="body">Lobby → Room → Outbox, never backwards. A circular wait cannot form, so the server cannot deadlock.</p>
+</div>
+</div>
+<p class="lead in" style="--i:3">And every event gets a sequence number, so all phones see the same order.</p>
+<aside>Two design rules carry most of the safety. Rule one: the thread that holds the room lock never waits for a phone. The Outbox is a bounded buffer whose put never blocks; a separate writer thread per phone does the slow socket work, and a phone that stops reading is dropped. Rule two: locks are always taken in the same order, so of the four deadlock conditions, circular wait can never hold. Finally, events are created under the room lock with a sequence number and TCP keeps them in order, so every phone ends with the same grid.</aside>
+</section>

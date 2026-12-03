@@ -1,15 +1,21 @@
 <section id="rules">
 <div class="head">
-<p class="eyebrow">PROJECT DESCRIPTION</p>
+<p class="eyebrow">THE GAME</p>
 <h2>How a match works</h2>
 </div>
-<div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:28px">
-<div class="card in" style="--i:1"><p class="num">01</p><p class="body">2–4 players join a room with a 4-letter code. The host starts the match.</p></div>
-<div class="card in" style="--i:2"><p class="num">02</p><p class="body">No turns: everyone taps the same grid of 24 cards (12 pairs) at once.</p></div>
-<div class="card in" style="--i:3"><p class="num">03</p><p class="body">Every open card is shown to all players, framed in the opener’s color.</p></div>
-<div class="card in" style="--i:4"><p class="num">04</p><p class="body">Two matching cards: +1 point, and the pair leaves the grid.</p></div>
-<div class="card in" style="--i:5"><p class="num">05</p><p class="body">Wrong pair: visible to all for 1 s, then the player is locked for 1.5 s.</p></div>
-<div class="card in" style="--i:6"><p class="num">06</p><p class="body">A lone open card flips back after 3 s. The match ends at 90 s or when all pairs are found.</p></div>
+<div class="row" style="align-items:stretch; gap:28px">
+<div class="card grow in" style="--i:1"><p class="num">01</p><p class="body">2–4 players join a room with a 4-letter code.</p></div>
+<div class="card grow in" style="--i:2"><p class="num">02</p><p class="body">Everyone taps the same 24 cards at once.</p></div>
+<div class="card grow in" style="--i:3"><p class="num">03</p><p class="body">Every open card is shown to all players.</p></div>
+<div class="card grow in" style="--i:4"><p class="num">04</p><p class="body">Wrong pair: the player is locked for 1.5 s.</p></div>
 </div>
-<aside>The rules are short. The interesting ones for concurrency are two and three: everyone plays at once, and every flip is public for a moment. That creates the tension: you saw where the moon card is, but so did everyone else. The lone-card timeout stops a player from holding a card hostage.</aside>
+<div class="col" style="gap:20px">
+<p class="code-label in" style="--i:5">THREE POWER-UP PAIRS</p>
+<div class="row" style="align-items:stretch; gap:28px">
+<div class="card-gold grow in" style="--i:5; padding:32px"><h3>PEEK</h3><p class="body">See every hidden card for 1.5 s.</p></div>
+<div class="card-gold grow in" style="--i:6; padding:32px"><h3>FREEZE</h3><p class="body">The top rival can’t flip for 3 s.</p></div>
+<div class="card-gold grow in" style="--i:7; padding:32px"><h3>STEAL</h3><p class="body">Take 1 point from the top rival.</p></div>
+</div>
+</div>
+<aside>The rules are short. Everyone plays at once, and every flip is public for a moment: you saw where the moon card is, but so did everyone else. A wrong pair locks you briefly; a lone open card flips back after 3 seconds; a match lasts 90 seconds. Three of the twelve pairs are power-ups. FREEZE and STEAL change another player's state, so they run under the same room lock as the flip that triggered them.</aside>
 </section>

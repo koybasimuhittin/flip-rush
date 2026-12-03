@@ -1,7 +1,7 @@
 <section id="e5" style="gap:36px">
 <div class="head">
 <p class="eyebrow">E5 · ONE FROZEN PHONE</p>
-<h2>Writing inside the room lock freezes the whole room</h2>
+<h2>A frozen phone never freezes the room</h2>
 </div>
 <div class="row" style="align-items:center; gap:40px">
 <img class="chart in" style="--i:1; width:1150px; height:460px; object-fit:contain" src="/_blob/0e35dfb0b11fc55aaab350ff8d876a0e" alt="Bar chart: longest time no player could flip; Outbox design 0 s, writing inside the room lock 4.6 s of a 5 s test">
@@ -12,6 +12,6 @@
 <p class="body">stall when the room writes to sockets itself</p>
 </div>
 </div>
-<p class="note">One player’s output goes into a 1 KB pipe nobody reads. Real Room and Outbox classes, 3 players flipping for 5 s, 2 runs each.</p>
+<p class="note">One player stops reading; 3 players keep flipping for 5 s.</p>
 <aside>Why the Outbox and the extra writer thread? E5 answers it. One player stops reading, like a phone that walked out of Wi-Fi range. If the room wrote to sockets itself, while holding its lock, that write blocks once the buffer fills, and with it every other player: the room froze after 0.4 seconds and stayed frozen. With the Outbox, the room never noticed; the frozen phone's buffer filled up and it was dropped.</aside>
 </section>

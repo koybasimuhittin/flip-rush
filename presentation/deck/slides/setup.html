@@ -3,20 +3,11 @@
 <p class="eyebrow">EXPERIMENTAL RESULTS</p>
 <h2>Experiments: bots instead of phones</h2>
 </div>
-<div class="row" style="align-items:flex-start; gap:48px">
-<div class="col in" style="--i:1; width:640px">
-<div class="card" style="padding:32px"><h3>Bot = fake phone</h3><p class="body">Same text protocol, perfect memory, taps as fast as the server answers.</p></div>
-<div class="card" style="padding:32px"><h3>Unsafe twin</h3><p class="body">--unsafe splits check and take into two locks, with an optional 1–2 ms race window.</p></div>
-<p class="note">Whole suite: 5 min 9 s on an Apple M2 Pro (10 cores), Java 21. Server and bots in one process, so no network delay.</p>
+<div class="row" style="align-items:stretch">
+<div class="card grow in" style="--i:1"><h3>Bots</h3><p class="body">Fake phones: same protocol, perfect memory, tapping as fast as possible.</p></div>
+<div class="card grow in" style="--i:2"><h3>Unsafe twin</h3><p class="body">The same server with check and take in two locks, to show the race.</p></div>
+<div class="card grow in" style="--i:3"><h3>One laptop</h3><p class="body">Apple M2 Pro, Java 21. The whole suite runs in about 5 minutes.</p></div>
 </div>
-<table class="in" style="--i:2; font-size:26px">
-<tr><th style="width:14%">#</th><th>Question</th></tr>
-<tr><td>E1</td><td>Is any pair ever collected twice under load? (1–50 rooms)</td></tr>
-<tr><td>E2</td><td>4 bots tap the same card at once: exactly one winner? (5 × 1000 rounds)</td></tr>
-<tr><td>E3</td><td>Same E1/E2 runs on the unsafe twin: does the race show up?</td></tr>
-<tr><td>E4</td><td>How fast is a flip answered with 4 to 400 bots?</td></tr>
-<tr><td>E5</td><td>What happens to a room when one phone stops reading?</td></tr>
-</table>
-</div>
-<aside>Phones are not repeatable, so the experiments use bots: small Java clients that speak the same protocol and remember every card they see. Each experiment also runs against the unsafe twin of the server. Everything runs on one laptop in about five minutes, which also means these numbers do not include Wi-Fi delay.</aside>
+<p class="lead in" style="--i:4">E1 correctness · E2 same card, same moment · E4 speed · E5 frozen phone</p>
+<aside>Phones are not repeatable, so the experiments use bots: small Java clients that speak the same protocol and remember every card they see. Each correctness experiment also runs against the unsafe twin of the server. Everything runs on one laptop, so these numbers do not include Wi-Fi delay.</aside>
 </section>
