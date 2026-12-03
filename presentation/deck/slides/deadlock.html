@@ -16,12 +16,12 @@
 <p class="in" style="--i:3">Example: leaving a room first calls room.leave(), releases the Room lock, then calls lobby.removeIfEmpty().</p>
 </div>
 <table class="in" style="--i:4; font-size:26px">
-<tr><th style="width:48%">Deadlock condition (L4)</th><th>In Flip Rush</th></tr>
+<tr><th style="width:48%">Deadlock condition</th><th>In Flip Rush</th></tr>
 <tr><td>Mutual exclusion</td><td>yes: synchronized</td></tr>
 <tr><td>Hold and wait</td><td>yes: Lobby, then Room</td></tr>
 <tr><td>No preemption</td><td>yes: Java monitors</td></tr>
 <tr><td>Circular wait</td><td><b>impossible: one fixed order</b></td></tr>
 </table>
 </div>
-<aside>Deadlock needs all four Coffman conditions from Lecture 4. Three of them hold, as they do for any Java monitor. The fourth, circular wait, cannot happen: every thread takes locks in the same order, Lobby, then Room, then Outbox, and never backwards. The one place that touches both Lobby and Room on the way out does it in two steps: leave the room first, then ask the lobby. And since Outbox.put never waits, holding the room lock never means waiting for a phone.</aside>
+<aside>Deadlock needs all four Coffman conditions. Three of them hold, as they do for any Java monitor. The fourth, circular wait, cannot happen: every thread takes locks in the same order, Lobby, then Room, then Outbox, and never backwards. The one place that touches both Lobby and Room on the way out does it in two steps: leave the room first, then ask the lobby. And since Outbox.put never waits, holding the room lock never means waiting for a phone.</aside>
 </section>

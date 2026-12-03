@@ -11,5 +11,5 @@
 <div class="card in" style="--i:4; padding:32px"><h3>Full buffer = frozen phone</h3><p class="body">After 256 waiting lines the phone is dropped; the room keeps going (E5).</p></div>
 </div>
 </div>
-<aside>The Outbox is the bounded buffer from Lecture 3 with one deliberate change. In the lecture, a producer waits when the buffer is full. Here the producer is the room, and it holds the room lock while it puts. If it waited, one slow phone would freeze every player in the room. So put never waits: a full buffer means the phone is too slow, and it is dropped. The consumer side is the classic one: take waits in a while loop, not an if.</aside>
+<aside>The Outbox is the classic bounded buffer with one deliberate change. In the textbook version, a producer waits when the buffer is full. Here the producer is the room, and it holds the room lock while it puts. If it waited, one slow phone would freeze every player in the room. So put never waits: a full buffer means the phone is too slow, and it is dropped. The consumer side is the classic one: take waits in a while loop, not an if.</aside>
 </section>
