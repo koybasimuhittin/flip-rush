@@ -28,4 +28,4 @@ About 4–5 minutes, during the "Live demo" slide.
 | "Cannot reach server" | Switch the phone to mobile data (the Wi-Fi may block port 5050) and check the server address. |
 | Cloud server down | Backup: phone hotspot on, laptop joins it, `cd server && ./run.sh`, type the printed IP as the server address. If it is blocked, allow `java` in the macOS firewall. |
 | A phone drops out | It can rejoin from the home screen with the room code while the room is in the lobby. |
-| No network at all | Run the game with `nc` in two terminals (`HELLO a`, `CREATE`, `START`, `FLIP 3`) or show the E2 chart. |
+| No network at all | Run the game with `nc` in two terminals (`HELLO a`, `CREATE`, `START`, `FLIP 3`) or show the Experiment 1 chart. |

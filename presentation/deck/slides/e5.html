@@ -1,6 +1,6 @@
 <section id="e5" style="gap:36px">
 <div class="head">
-<p class="eyebrow">E5 · ONE FROZEN PHONE</p>
+<p class="eyebrow">EXPERIMENT 3 · ONE FROZEN PHONE</p>
 <h2>A frozen phone never freezes the room</h2>
 </div>
 <div class="row" style="align-items:center; gap:40px">
@@ -14,5 +14,5 @@
 </div>
 <p class="note">How: one player’s output goes into a 1 KB pipe that nobody reads; 3 players keep flipping for 5 s.</p>
 <p class="say">Never wait while holding a lock: one frozen phone must not stop everyone else.</p>
-<aside>Why the Outbox and the extra writer thread? E5 answers it. One player stops reading, like a phone that walked out of Wi-Fi range. If the room wrote to sockets itself, while holding its lock, that write blocks once the buffer fills, and with it every other player: the room froze after 0.4 seconds and stayed frozen. With the Outbox, the room never noticed; the frozen phone's buffer filled up and it was dropped.</aside>
+<aside>Why the Outbox and the extra writer thread? This experiment answers it. One player stops reading, like a phone that walked out of Wi-Fi range. If the room wrote to sockets itself, while holding its lock, that write blocks once the buffer fills, and with it every other player: the room froze after 0.4 seconds and stayed frozen. With the Outbox, the room never noticed; the frozen phone's buffer filled up and it was dropped.</aside>
 </section>

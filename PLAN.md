@@ -213,7 +213,7 @@ project/
 | Novel contribution | 2 | The classic memory game made turnless and real-time; a concurrency conflict turned into a game mechanic; measured evidence of correctness. |
 | Project description | 3 | Rules, screens, power-ups. |
 | Source code description | 4–5 | Architecture, thread model, Room monitor, Outbox, lock order, protocol, lecture concepts. |
-| Experimental results | 3–4 | E1–E5 charts, safe vs unsafe. |
+| Experimental results | 4 | E2, E4 and E5 charts, safe vs unsafe. |
 | Demo | 1 + live | Live match with 2–3 phones on the cloud server, tapping the same card at once. |
 | Conclusions | 1 | Lessons learned, limits, future work. |
 

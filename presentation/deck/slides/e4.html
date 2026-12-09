@@ -1,6 +1,6 @@
 <section id="e4" style="gap:36px">
 <div class="head">
-<p class="eyebrow">E4 · LATENCY AND THROUGHPUT</p>
+<p class="eyebrow">EXPERIMENT 2 · LATENCY AND THROUGHPUT</p>
 <h2>Fast enough for 400 players</h2>
 </div>
 <div class="row" style="align-items:flex-start; gap:32px">
@@ -9,5 +9,5 @@
 </div>
 <p class="note">How: 1 to 100 rooms of 4 bots play for 10 s; each bot times every FLIP until the server answers.</p>
 <p class="say in" style="--i:3">95% of flips are answered in under 2 ms even with 400 bots, because rooms run in parallel.</p>
-<aside>The single room lock could be a bottleneck, so E4 scales from one room to a hundred rooms, four hundred bots. The median stays well under half a millisecond and the 95th percentile under two. Throughput grows linearly with the number of rooms, because rooms do not share a lock. These are in-process numbers: on real phones, Wi-Fi adds tens of milliseconds, far more than the server's share.</aside>
+<aside>The single room lock could be a bottleneck, so this experiment scales from one room to a hundred rooms, four hundred bots. The median stays well under half a millisecond and the 95th percentile under two. Throughput grows linearly with the number of rooms, because rooms do not share a lock. These are in-process numbers: on real phones, Wi-Fi adds tens of milliseconds, far more than the server's share.</aside>
 </section>

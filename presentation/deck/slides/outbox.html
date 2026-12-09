@@ -7,7 +7,7 @@
 <p class="code in" style="--i:1; width:900px; box-sizing:border-box; font-size:23px">public synchronized boolean put(String line) {<br>&#160;&#160;if (count == buffer.length) {<br>&#160;&#160;&#160;&#160;closed = true; notifyAll();<br>&#160;&#160;&#160;&#160;return false; <span class="bad">// too slow: drop the phone</span><br>&#160;&#160;}<br>&#160;&#160;buffer[inBuf] = line; <span class="dim">// … count++</span><br>&#160;&#160;if (count == 1) notifyAll();<br>&#160;&#160;return true; <span class="ok">// never waits</span><br>}<br>public synchronized String take() {<br>&#160;&#160;<span class="dim">// while, not if</span><br>&#160;&#160;while (count == 0 &amp;&amp; !closed)<br>&#160;&#160;&#160;&#160;Util.myWait(this);<br>&#160;&#160;<span class="dim">// … remove and return the oldest line</span><br>}</p>
 <div class="col grow">
 <div class="card in" style="--i:3; padding:32px"><h3>Consumer: one ClientWriter per phone</h3><p class="body">The only thread that writes to that socket, so lines never mix.</p></div>
-<div class="card in" style="--i:4; padding:32px"><h3>Full buffer = frozen phone</h3><p class="body">After 256 waiting lines the phone is dropped; the room keeps going (E5).</p></div>
+<div class="card in" style="--i:4; padding:32px"><h3>Full buffer = frozen phone</h3><p class="body">After 256 waiting lines the phone is dropped; the room keeps going.</p></div>
 </div>
 </div>
 <p class="say in" style="--i:5">put never waits, because the room holds its lock while it puts.</p>
