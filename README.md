@@ -3,7 +3,23 @@
 A multiplayer memory game without turns: everyone flips cards on the same grid at the same time.
 Android client (Kotlin, Jetpack Compose) + multithreaded Java server.
 
-## Run the server (laptop)
+## Cloud server
+
+The server runs on a small Google Cloud machine (`34.185.154.215`, port 5050) and starts again by itself
+after a crash or a reboot. The APK already has this address, so players only need an internet connection.
+
+```bash
+server/cloud/deploy.sh   # build and restart the server after a code change
+server/cloud/logs.sh     # watch the live log
+```
+
+The machine costs money while it exists. Delete everything when the course is over:
+
+```bash
+gcloud projects delete flip-rush-68d93e
+```
+
+## Run the server (laptop, backup)
 
 ```bash
 cd server
@@ -31,10 +47,10 @@ APK: `android/app/build/outputs/apk/release/app-release.apk` (signed with the de
 
 ## Play
 
-1. Laptop and phones on the same network (phone hotspot).
-2. Start the server, note the IP it prints.
-3. Phone: enter name and server IP, "Create a room". Others enter the 4-letter code and "Join".
-4. Host presses "Start match".
+1. Phone: enter a name, "Create a room". Others enter the 4-letter code and "Join".
+2. Host presses "Start match".
+
+With a laptop server: put the laptop and phones on the same hotspot and type the IP it prints as the server address.
 
 ## Protocol
 

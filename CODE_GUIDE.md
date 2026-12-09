@@ -5,7 +5,7 @@ This guide points to the parts of the code that matter for the demo and the pres
 ## 1. The big picture
 
 ```
-Phone (Kotlin)                            Laptop (Java server)
+Phone (Kotlin)                            Java server
   UI  ──FLIP 7──▶  sender thread ──TCP──▶  ClientHandler thread (reads)
                                                 │ room.flip(p, 7)
                                                 ▼

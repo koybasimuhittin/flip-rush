@@ -9,7 +9,7 @@ Goal: stay simple, tie every part to a concept from the lectures, and be easy to
 
 | Topic | Decision |
 | --- | --- |
-| Where the server runs | A laptop. Phones are on the same network (phone hotspot). The app has a field for the server IP. |
+| Where the server runs | A small cloud machine (Google Cloud, Frankfurt), so phones need only an internet connection. The app has its address as the default; a laptop on a phone hotspot is the backup. |
 | Server concurrency | Only tools from the lectures: `Thread`, `synchronized`, `wait/notify(All)`, `Util.mySleep/myWait`. No `java.util.concurrent`, no `volatile`, no atomics. |
 | Android language | Kotlin |
 | Room size | 2–4 players, 4x6 grid = 24 cards = 12 pairs (3 of them are power-up pairs) |
@@ -49,7 +49,7 @@ Out of scope: accounts, saved data, reconnecting after a dropped connection, ani
 ## 3. Architecture
 
 ```
- Phone (Kotlin)                            Laptop (Java server)
+ Phone (Kotlin)                            Java server
  ┌──────────────────┐   TCP, text lines    ┌────────────────────────────────┐
  │ UI (Compose)     │  ──── FLIP 7 ──────▶ │ ClientHandler thread (reads)   │
  │ Reader thread    │                      │        │ room.flip(p, 7)        │
@@ -132,7 +132,7 @@ END <id>:<name>:<score>,...
 ERROR <message>
 ```
 
-The server can be played by hand with `nc <laptop-ip> 5050`, which helps debugging and the demo.
+The server can be played by hand with `nc <server-ip> 5050`, which helps debugging and the demo.
 
 ---
 
@@ -214,12 +214,12 @@ project/
 | Project description | 3 | Rules, screens, power-ups. |
 | Source code description | 4–5 | Architecture, thread model, Room monitor, Outbox, lock order, protocol, lecture concepts. |
 | Experimental results | 3–4 | E1–E5 charts, safe vs unsafe. |
-| Demo | 1 + live | Live match with 2–3 phones on the hotspot, tapping the same card at once. |
+| Demo | 1 + live | Live match with 2–3 phones on the cloud server, tapping the same card at once. |
 | Conclusions | 1 | Lessons learned, limits, future work. |
 
 ---
 
 ## 11. Risks
 
-- **Hotspot / firewall:** the macOS firewall can block incoming connections to Java. Classmates can only try the APK while connected to the presenter's hotspot. A checklist before the demo is needed.
+- **Network:** the campus Wi-Fi may block port 5050; phones can switch to mobile data. If the cloud machine is down, the laptop and a hotspot are the backup. A checklist before the demo is needed.
 - **Fairness of "at the same time":** the winner of a simultaneous tap is decided by network delay, not the real touch time: whichever request reaches the server first. There is no global clock in a distributed system (Lecture 5-2); this is stated openly in the presentation.

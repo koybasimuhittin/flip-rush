@@ -28,7 +28,7 @@ class Game(private val prefs: SharedPreferences, val sounds: Sounds) {
 
     var screen by mutableStateOf(Screen.HOME)
     var name by mutableStateOf(prefs.getString("name", "") ?: "")
-    var server by mutableStateOf(prefs.getString("server", "192.168.") ?: "")
+    var server by mutableStateOf(prefs.getString("address", "34.185.154.215") ?: "")
     var joinCode by mutableStateOf("")
     var busy by mutableStateOf(false)
     var error by mutableStateOf("")
@@ -84,7 +84,7 @@ class Game(private val prefs: SharedPreferences, val sounds: Sounds) {
             error = "Server address looks wrong (example: 192.168.1.20)"
             return
         }
-        prefs.edit().putString("name", cleanName).putString("server", server.trim()).apply()
+        prefs.edit().putString("name", cleanName).putString("address", server.trim()).apply()
         disconnect()
         error = ""
         busy = true

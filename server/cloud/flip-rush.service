@@ -1,0 +1,14 @@
+[Unit]
+Description=Flip Rush game server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/java -Xmx384m -jar /opt/flip-rush/flip-rush.jar
+DynamicUser=yes
+Restart=always
+RestartSec=2
+TasksMax=1000
+
+[Install]
+WantedBy=multi-user.target

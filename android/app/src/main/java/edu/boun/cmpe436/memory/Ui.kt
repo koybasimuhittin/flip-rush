@@ -99,7 +99,7 @@ private fun HomeScreen(game: Game) {
             )
             OutlinedTextField(
                 value = game.server, onValueChange = { game.server = it },
-                label = { Text("Server address (laptop IP)") }, singleLine = true,
+                label = { Text("Server address") }, singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                 modifier = Modifier.fillMaxWidth(),
             )
