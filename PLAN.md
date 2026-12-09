@@ -149,6 +149,7 @@ Screens:
 Inside the client:
 
 - `Connection`: opens the socket. A **reader thread** reads lines and passes them to the UI thread; a **sender thread** writes queued commands (Android forbids network calls on the UI thread).
+- `RoomService`: a foreground service that runs while in a room, so Android keeps the connection open when the screen is off.
 - `Game`: screen state; applies server events in order. The phone decides nothing by itself: a card opens only when `REVEAL` arrives.
 - `Sounds`: music and effects.
 

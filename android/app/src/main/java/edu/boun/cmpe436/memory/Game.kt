@@ -22,7 +22,7 @@ data class CardView(
 )
 
 // All screen state. The phone decides nothing: it sends commands and applies server events in order.
-class Game(private val prefs: SharedPreferences, val sounds: Sounds) {
+class Game(private val prefs: SharedPreferences, val sounds: Sounds, private val onRoom: (Boolean) -> Unit) {
     private val ui = Handler(Looper.getMainLooper())
     private var conn: Connection? = null
 
@@ -104,6 +104,7 @@ class Game(private val prefs: SharedPreferences, val sounds: Sounds) {
     private fun disconnect() {
         conn?.close()
         conn = null
+        onRoom(false)
         busy = false
         screen = Screen.HOME
         myId = 0
@@ -135,6 +136,7 @@ class Game(private val prefs: SharedPreferences, val sounds: Sounds) {
                 if (screen == Screen.HOME) {
                     status = ""
                     screen = Screen.LOBBY
+                    onRoom(true)
                 }
             }
             "PLAYERS" -> players = parsePlayers(w.getOrElse(1) { "" })

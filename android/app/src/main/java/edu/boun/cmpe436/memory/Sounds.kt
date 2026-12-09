@@ -53,7 +53,7 @@ class Sounds(context: Context, private val prefs: SharedPreferences) {
 
     // delayMs: e.g. the wrong-pair sound waits until the flip sound is over.
     fun play(sfx: Sfx, volume: Float = 1f, delayMs: Long = 0) {
-        if (!effectsOn) return
+        if (!effectsOn || !visible) return
         val id = ids.getValue(sfx)
         if (delayMs == 0L) pool.play(id, volume, volume, 1, 0, 1f)
         else ui.postDelayed({ if (effectsOn) pool.play(id, volume, volume, 1, 0, 1f) }, delayMs)
@@ -70,7 +70,7 @@ class Sounds(context: Context, private val prefs: SharedPreferences) {
         prefs.edit().putBoolean("effects", effectsOn).apply()
     }
 
-    // Music plays only while the app is on screen.
+    // Sound plays only while the app is on screen.
     fun onResume() {
         visible = true
         updateMusic()

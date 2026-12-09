@@ -1,5 +1,6 @@
 package edu.boun.cmpe436.memory
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -12,7 +13,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val prefs = getSharedPreferences("memory", MODE_PRIVATE)
         sounds = Sounds(this, prefs)
-        game = Game(prefs, sounds)
+        val room = Intent(this, RoomService::class.java)
+        game = Game(prefs, sounds, onRoom = { inRoom -> if (inRoom) startService(room) else stopService(room) })
         setContent { App(game) }
     }
 
