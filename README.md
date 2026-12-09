@@ -13,6 +13,8 @@ server/cloud/deploy.sh   # build and restart the server after a code change
 server/cloud/logs.sh     # watch the live log
 ```
 
+It allows a match with one player (`--min-players 1`, set in `server/cloud/flip-rush.service`).
+
 The machine costs money while it exists. Delete everything when the course is over:
 
 ```bash

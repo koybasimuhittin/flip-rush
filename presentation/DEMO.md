@@ -7,7 +7,8 @@ About 4–5 minutes, during the "Live demo" slide.
 - [ ] The cloud server answers: `nc -vz 34.185.154.215 5050` says "succeeded". Try it on the classroom Wi-Fi too.
 - [ ] `server/cloud/logs.sh` shows the live log.
 - [ ] Latest APK installed on 2–3 phones (`android/app/build/outputs/apk/release/app-release.apk`).
-- [ ] Each phone: name entered, server address = `34.185.154.215` (the default in version 1.1), music off (effects on).
+- [ ] Each phone: name entered, server address = `34.185.154.215` (the default since version 1.1), music off (effects on).
+- [ ] Do not lock the phones or switch apps during a match: Android closes the connection after a few seconds.
 - [ ] One rehearsal match in the classroom the same day.
 - [ ] Terminal with the server log visible next to the slides.
 

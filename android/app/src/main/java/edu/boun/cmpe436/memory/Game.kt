@@ -97,6 +97,7 @@ class Game(private val prefs: SharedPreferences, val sounds: Sounds) {
         )
         conn = c
         c.send("HELLO $cleanName")
+        c.send("PING")
         c.send(command)
     }
 

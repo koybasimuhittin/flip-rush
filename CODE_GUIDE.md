@@ -22,7 +22,7 @@ Phone (Kotlin)                            Java server
 
 ## 2. The life of one card flip
 
-1. A card is tapped on the phone: [Game.kt:64](android/app/src/main/java/edu/boun/cmpe436/memory/Game.kt#L64) queues the line `FLIP 7`. The sender thread writes it to the socket ([Connection.kt:34](android/app/src/main/java/edu/boun/cmpe436/memory/Connection.kt#L34)).
+1. A card is tapped on the phone: [Game.kt:64](android/app/src/main/java/edu/boun/cmpe436/memory/Game.kt#L64) queues the line `FLIP 7`. The sender thread writes it to the socket ([Connection.kt:35](android/app/src/main/java/edu/boun/cmpe436/memory/Connection.kt#L35)).
 2. On the server, that phone's `ClientHandler` thread reads the line ([ClientHandler.java:59](server/src/ClientHandler.java#L59)) and calls `room.flip(...)`.
 3. [Room.java:96](server/src/Room.java#L96) `flip`: **under one lock**, first the check (`checkFlip`, line 130), then the take (`takeCard`, line 148).
 4. `takeCard` puts the event into every player's `Outbox` through `broadcast` (line 320). This never waits.
@@ -41,7 +41,7 @@ Phone (Kotlin)                            Java server
 | [Outbox.java:16](server/src/Outbox.java#L16) `put` | Puts into the bounded buffer. **Never waits**, because the caller holds the room lock. Full buffer = phone too slow, it is dropped. | L3 producer/consumer |
 | [Outbox.java:38](server/src/Outbox.java#L38) `take` | `while (empty) wait()`: `while`, not `if`. | L3 Java-style monitor, HW1-B Bug1 |
 | [Lobby.java:10](server/src/Lobby.java#L10), [Lobby.java:29](server/src/Lobby.java#L29) | List of rooms. The lock order is always Lobby → Room. | L4 deadlock prevention (no circular wait) |
-| [ClientHandler.java:120](server/src/ClientHandler.java#L120) `leaveRoom` | First `room.leave` (the Room lock is taken and released), then `lobby.removeIfEmpty` (Lobby → Room). The reverse order never happens. | L4 lock ordering |
+| [ClientHandler.java:125](server/src/ClientHandler.java#L125) `leaveRoom` | First `room.leave` (the Room lock is taken and released), then `lobby.removeIfEmpty` (Lobby → Room). The reverse order never happens. | L4 lock ordering |
 | [GameServer.java:28](server/src/GameServer.java#L28) `serve` | `ServerSocket.accept()` loop, one thread per connection. | L4-2 TCP sockets |
 
 ## 4. Why it is correct (short arguments)
@@ -81,7 +81,7 @@ The request that reaches the server first takes the lock first. A distributed sy
 One move changes several things: the card, the player's open cards, the score, and power-ups (FREEZE/STEAL affect another player). A lock per card means several locks, which means lock ordering and deadlock risk. One lock per room is simple and deadlock-free. Different rooms already run in parallel, and E4 shows the design is fast enough even with 400 bots.
 
 **Why does `Outbox.put` never wait? In the lecture's bounded buffer the producer waits.**
-Here the producer is the room. If it waited while holding the room lock, one slow phone would stop the whole room. So a full outbox drops that phone instead. E5 measures exactly this.
+Here the producer is the room. If it waited while holding the room lock, one slow phone would stop the whole room. So a full outbox is closed instead, and the heartbeat ([ClientHandler.java:61](server/src/ClientHandler.java#L61)) removes the phone after 15 s of silence. E5 measures exactly this.
 
 **Why `while` and not `if`?**
 In a Java monitor the state can change before a woken thread gets the lock back (Java-style monitor, L3). This was exactly HW1-B Bug1.

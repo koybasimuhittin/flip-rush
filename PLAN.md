@@ -109,6 +109,7 @@ START
 STOP                       (host only: ends the match early)
 FLIP <cardIndex>
 LEAVE
+PING                       (heartbeat: after 15 s of silence the server drops the phone)
 ```
 
 Server → client:

@@ -49,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -65,6 +66,8 @@ private val Danger = Color(0xFFC62828)
 @Composable
 // One screen at a time, chosen by game.screen.
 fun App(game: Game) {
+    // The screen stays on while in a room.
+    LocalView.current.keepScreenOn = game.screen != Screen.HOME
     MaterialTheme(colorScheme = lightColorScheme(primary = Navy, secondary = Gold, background = Paper)) {
         Surface(Modifier.fillMaxSize(), color = Paper) {
             Box(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {

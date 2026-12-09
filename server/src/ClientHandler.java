@@ -56,8 +56,13 @@ public class ClientHandler extends Thread {
         }
     }
 
-    private void handle(String[] w) {
+    private void handle(String[] w) throws IOException {
         String cmd = w[0].toUpperCase();
+        // Heartbeat: after the first PING, a long silence means the phone is gone.
+        if (cmd.equals("PING")) {
+            socket.setSoTimeout(Config.TIMEOUT_MS);
+            return;
+        }
         if (cmd.equals("HELLO")) {
             if (player != null) {
                 outbox.put("ERROR ALREADY_HELLO");

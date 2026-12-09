@@ -16,6 +16,7 @@ public class Config {
 
     public static int TICK_MS = 100;
     public static int OUTBOX_SIZE = 256;
+    public static int TIMEOUT_MS = 15000;
 
     // Experiment switches (off in the real game).
     public static boolean UNSAFE = false;

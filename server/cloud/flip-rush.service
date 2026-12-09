@@ -4,7 +4,7 @@ After=network-online.target
 Wants=network-online.target
 
 [Service]
-ExecStart=/usr/bin/java -Xmx384m -jar /opt/flip-rush/flip-rush.jar
+ExecStart=/usr/bin/java -Xmx384m -jar /opt/flip-rush/flip-rush.jar --min-players 1
 DynamicUser=yes
 Restart=always
 RestartSec=2
