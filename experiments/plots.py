@@ -71,7 +71,7 @@ def e2():
     ax.invert_yaxis()
     ax.set_xlim(0, 100)
     ax.set_xlabel("% of rounds (4 bots tap the same card at the same moment)")
-    ax.set_title("E2: who gets the card when everyone taps it at once?", loc="left")
+    ax.set_title("Who gets the card when everyone taps it at once?", loc="left")
     ax.grid(axis="y", visible=False)
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.32), ncol=2)
     save(fig, "e2_contention.png")
@@ -104,7 +104,7 @@ def e1():
             ax.text(x, v, f"{v:.2f}", ha="center", va="bottom", fontsize=11, color=INK)
     ax.set_xticks(range(len(rooms)), [f"{r} room{'s' if r > 1 else ''}\n({4 * r} bots)" for r in rooms])
     ax.set_ylabel("cards collected twice\nper match (average)")
-    ax.set_title("E1: is any pair ever collected twice?", loc="left")
+    ax.set_title("Is any pair ever collected twice?", loc="left")
     top = max((agg[k][1] / agg[k][0]) for k in agg if agg[k][0]) or 1
     ax.set_ylim(0, top * 1.45)
     ax.legend(loc="upper center", ncol=3, fontsize=11)
@@ -131,10 +131,10 @@ def e4():
     ax.set_xscale("log")
     ax.set_xticks(clients, [str(c) for c in clients])
     ax.minorticks_off()
-    ax.set_ylim(bottom=0)
+    ax.set_ylim(0, max(p95) * 1.15)
     ax.set_xlabel("connected bots (4 per room)")
     ax.set_ylabel("FLIP → answer (ms)")
-    ax.set_title("E4: response time as the server gets busier", loc="left")
+    ax.set_title("Response time as the server gets busier", loc="left")
     ax.legend(loc="upper left")
     save(fig, "e4_latency.png")
 
@@ -144,7 +144,7 @@ def e4():
         ax.text(i, v, f"{v:,.0f}", ha="center", va="bottom", fontsize=11)
     ax.set_xlabel("connected bots (4 per room)")
     ax.set_ylabel("card flips per second")
-    ax.set_title("E4: flips handled per second", loc="left")
+    ax.set_title("Flips handled per second", loc="left")
     ax.grid(axis="x", visible=False)
     save(fig, "e4_throughput.png")
 
@@ -159,18 +159,19 @@ def e5():
         by[r["mode"]].append(r)
     names = {"outbox": "Outbox + writer thread\n(used in Flip Rush)", "direct": "Write inside the room lock"}
     modes = [m for m in ("outbox", "direct") if m in by]
-    stall = [sum(int(r["longest_stall_ms"]) for r in by[m]) / len(by[m]) for m in modes]
+    stall = [sum(int(r["longest_stall_ms"]) for r in by[m]) / len(by[m]) / 1000 for m in modes]
     seconds = int(by[modes[0]][0]["seconds"])
-    notes = {"outbox": "frozen phone dropped, room keeps going", "direct": "the whole room is stuck"}
+    notes = {"outbox": "the room keeps going", "direct": "the whole room is stuck"}
 
     fig, ax = plt.subplots(figsize=(9, 3.6))
     ax.barh([names[m] for m in modes], stall, color=[BLUE, ORANGE][: len(modes)], height=0.5)
     for i, (m, v) in enumerate(zip(modes, stall)):
-        ax.text(v + seconds * 1000 * 0.02, i, f"{v / 1000:.1f} s  ({notes[m]})", va="center", fontsize=12)
+        ax.text(v + seconds * 0.02, i, f"{v:.1f} s  ({notes[m]})", va="center", fontsize=12)
     ax.invert_yaxis()
-    ax.set_xlim(0, seconds * 1000 * 1.9)
-    ax.set_xlabel(f"longest time no player could flip a card (ms, out of a {seconds} s test)")
-    ax.set_title("E5: one phone stops reading", loc="left")
+    ax.set_xlim(0, seconds * 1.75)
+    ax.set_xticks(range(seconds + 1))
+    ax.set_xlabel(f"longest time no player could flip a card (seconds, out of a {seconds} s test)")
+    ax.set_title("One phone stops reading", loc="left")
     ax.grid(axis="y", visible=False)
     save(fig, "e5_slow_client.png")
 

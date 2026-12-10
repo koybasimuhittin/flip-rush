@@ -4,10 +4,10 @@
 <h2>Fast enough for 400 players</h2>
 </div>
 <div class="row" style="align-items:flex-start; gap:32px">
-<img class="chart in" style="--i:1; width:800px; height:374px; object-fit:contain" src="/_blob/1f8ea14aba3599d933bab9383e4888ee" alt="Line chart: median response time 0.2 to 0.4 ms and p95 0.4 to 1.8 ms for 4, 40, 200 and 400 bots">
-<img class="chart in" style="--i:2; width:800px; height:374px; object-fit:contain" src="/_blob/370b454e143f6fbd490035b812fb8c78" alt="Bar chart: flips handled per second 21, 218, 902 and 1,908 for 4, 40, 200 and 400 bots">
+<img class="chart in" style="--i:1; width:800px; height:374px; object-fit:contain" src="/_blob/a2c49bba6eec8d43317557001f1ff8bf" alt="Line chart: median response time 0.2 to 0.4 ms and p95 0.4 to 1.8 ms for 4, 40, 200 and 400 bots">
+<img class="chart in" style="--i:2; width:800px; height:374px; object-fit:contain" src="/_blob/9058f31d6df34f47c7742f834268e5cb" alt="Bar chart: flips handled per second 21, 218, 902 and 1,908 for 4, 40, 200 and 400 bots">
 </div>
 <p class="note">How: 1 to 100 rooms of 4 bots play for 10 s; each bot times every FLIP until the server answers.</p>
 <p class="say in" style="--i:3">95% of flips are answered in under 2 ms even with 400 bots, because rooms run in parallel.</p>
-<aside>The single room lock could be a bottleneck, so this experiment scales from one room to a hundred rooms, four hundred bots. The median stays well under half a millisecond and the 95th percentile under two. Throughput grows linearly with the number of rooms, because rooms do not share a lock. These are in-process numbers: on real phones, Wi-Fi adds tens of milliseconds, far more than the server's share.</aside>
+<aside>The single room lock could be a bottleneck, so this experiment scales from one room to a hundred rooms, four hundred bots. The median stays well under half a millisecond and the 95th percentile under two. Throughput grows linearly with the number of rooms, because rooms do not share a lock. Server and bots share one machine, so this is only the server's part: from a real phone, the way to the cloud and back takes about 55 milliseconds. And 1,908 flips per second is not a limit: the game rules make the bots wait between taps.</aside>
 </section>

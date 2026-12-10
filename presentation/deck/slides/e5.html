@@ -4,15 +4,15 @@
 <h2>A frozen phone never freezes the room</h2>
 </div>
 <div class="row" style="align-items:center; gap:40px">
-<img class="chart in" style="--i:1; width:1150px; height:460px; object-fit:contain" src="/_blob/0e35dfb0b11fc55aaab350ff8d876a0e" alt="Bar chart: longest time no player could flip; Outbox design 0 s, writing inside the room lock 4.6 s of a 5 s test">
+<img class="chart in" style="--i:1; width:1150px; height:460px; object-fit:contain" src="/_blob/87fb40878d3e301ff743deddc499f858" alt="Bar chart: longest time no player could flip; Outbox design 0 s, writing inside the room lock 4.6 s of a 5 s test">
 <div class="col grow in" style="--i:2">
 <p style="font-family:'Space Grotesk', Arial, sans-serif; font-size:96px; font-weight:700; color:#2B3A67; line-height:1">0 s</p>
-<p class="body">stall with the Outbox; the frozen phone is dropped</p>
+<p class="body">stall with the Outbox: the others notice nothing</p>
 <p style="font-family:'Space Grotesk', Arial, sans-serif; font-size:96px; font-weight:700; color:#B4471F; line-height:1">4.6 s</p>
 <p class="body">stall when the room writes to sockets itself</p>
 </div>
 </div>
 <p class="note">How: one player’s output goes into a 1 KB pipe that nobody reads; 3 players keep flipping for 5 s.</p>
 <p class="say">Never wait while holding a lock: one frozen phone must not stop everyone else.</p>
-<aside>Why the Outbox and the extra writer thread? This experiment answers it. One player stops reading, like a phone that walked out of Wi-Fi range. If the room wrote to sockets itself, while holding its lock, that write blocks once the buffer fills, and with it every other player: the room froze after 0.4 seconds and stayed frozen. With the Outbox, the room never noticed; the frozen phone's buffer filled up and it was dropped.</aside>
+<aside>Why the Outbox and the extra writer thread? This experiment answers it. One player stops reading, like a phone that walked out of Wi-Fi range. If the room wrote to sockets itself, while holding its lock, that write blocks once the buffer fills, and with it every other player: the room froze after 0.4 seconds and stayed frozen. With the Outbox, the room never noticed: the frozen phone's buffer filled up and the server stopped sending to it. In a real game the heartbeat then removes that player.</aside>
 </section>
