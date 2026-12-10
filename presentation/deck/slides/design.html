@@ -16,5 +16,4 @@
 </div>
 </div>
 <p class="lead in" style="--i:3">And every event gets a sequence number, so all phones see the same order.</p>
-<aside>Two design rules carry most of the safety. Rule one: the thread that holds the room lock never waits for a phone. The Outbox is a bounded buffer whose put never blocks; a separate writer thread per phone does the slow socket work, and a phone that stops reading is dropped. Rule two: locks are always taken in the same order, so of the four deadlock conditions, circular wait can never hold. Finally, events are created under the room lock with a sequence number and TCP keeps them in order, so every phone ends with the same grid.</aside>
 </section>

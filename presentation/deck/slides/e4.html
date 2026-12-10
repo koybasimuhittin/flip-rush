@@ -9,5 +9,4 @@
 </div>
 <p class="note">How: 1 to 100 rooms of 4 bots play for 10 s; each bot times every FLIP until the server answers.</p>
 <p class="say in" style="--i:3">95% of flips are answered in under 2 ms even with 400 bots, because rooms run in parallel.</p>
-<aside>The single room lock could be a bottleneck, so this experiment scales from one room to a hundred rooms, four hundred bots. The median stays well under half a millisecond and the 95th percentile under two. Throughput grows linearly with the number of rooms, because rooms do not share a lock. Server and bots share one machine, so this is only the server's part: from a real phone, the way to the cloud and back takes about 55 milliseconds. And 1,908 flips per second is not a limit: the game rules make the bots wait between taps.</aside>
 </section>

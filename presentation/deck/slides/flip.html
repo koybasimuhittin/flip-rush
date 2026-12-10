@@ -16,5 +16,4 @@
 </div>
 </div>
 <p class="say in" style="--i:3">One synchronized block: nothing can come between checking the card and taking it.</p>
-<aside>This is the most important code in the project. On the left, the real flip: the check and the action run in one synchronized block, so no other flip can come between them. On the right is a twin used only in experiments: the same two steps, but in two separate synchronized blocks. Each block is safe on its own, yet the whole is not atomic: a classic non-atomic transaction. The experiments compare the two.</aside>
 </section>

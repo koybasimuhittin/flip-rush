@@ -25,5 +25,4 @@
 <p class="lbl" style="left:326px; top:414px; width:114px">REVEAL 7</p>
 </div>
 <p class="say in" style="--i:2">The Room decides every tap under its lock; each phone’s writer thread sends the result.</p>
-<aside>The main thread only accepts new phones. Each phone has one TCP connection and two server threads: the ClientHandler reads from it and the ClientWriter writes to it. Now follow one tap. The phone's sender thread sends FLIP 7. On the server, that phone's ClientHandler thread reads it and calls room.flip. The Room is a monitor: all game state changes inside synchronized methods. The room never writes to a socket; it puts each event into every player's Outbox. Each phone has its own ClientWriter thread that takes from its Outbox and writes. A RoomTicker thread per room drives the timers: wrong pairs flip back, the clock runs out.</aside>
 </section>

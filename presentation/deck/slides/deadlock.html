@@ -24,5 +24,4 @@
 <tr><td>Circular wait</td><td><b>impossible: one fixed order</b></td></tr>
 </table>
 </div>
-<aside>Deadlock needs all four Coffman conditions. Three of them hold, as they do for any Java monitor. The fourth, circular wait, cannot happen: every thread takes locks in the same order, Lobby, then Room, then Outbox, and never backwards. The one place that touches both Lobby and Room on the way out does it in two steps: leave the room first, then ask the lobby. And since Outbox.put never waits, holding the room lock never means waiting for a phone.</aside>
 </section>
