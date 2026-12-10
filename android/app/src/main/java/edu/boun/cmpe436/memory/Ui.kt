@@ -70,7 +70,13 @@ fun App(game: Game) {
     LocalView.current.keepScreenOn = game.screen != Screen.HOME
     MaterialTheme(colorScheme = lightColorScheme(primary = Navy, secondary = Gold, background = Paper)) {
         Surface(Modifier.fillMaxSize(), color = Paper) {
-            Box(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
+            Column(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
+                // Errors stay above the page, so they are visible while it is scrolled.
+                if (game.error.isNotEmpty()) Text(
+                    game.error, color = Color.White, textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)
+                        .background(Danger, RoundedCornerShape(12.dp)).padding(12.dp),
+                )
                 when (game.screen) {
                     Screen.HOME -> HomeScreen(game)
                     Screen.LOBBY -> LobbyScreen(game)
@@ -131,7 +137,6 @@ private fun HomeScreen(game: Game) {
         }
 
         if (game.busy) Text("Connecting…", color = Navy)
-        if (game.error.isNotEmpty()) Text(game.error, color = Danger, textAlign = TextAlign.Center)
     }
 }
 

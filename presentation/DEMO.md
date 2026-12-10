@@ -8,7 +8,7 @@ About 4–5 minutes, during the "Live demo" slide.
 - [ ] `server/cloud/logs.sh` shows the live log.
 - [ ] Latest APK installed on 2–3 phones (`android/app/build/outputs/apk/release/app-release.apk`).
 - [ ] Each phone: name entered, server address = `34.185.154.215` (the default since version 1.1), music off (effects on).
-- [ ] Every phone has version 1.3: older versions leave the room when the screen turns off.
+- [ ] Every phone has version 1.4: versions before 1.3 leave the room when the screen turns off.
 - [ ] One rehearsal match in the classroom the same day.
 - [ ] Terminal with the server log visible next to the slides.
 
